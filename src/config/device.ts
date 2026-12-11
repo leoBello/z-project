@@ -20,10 +20,17 @@ const TOUCH_QUERY = '(pointer: coarse) and (hover: none)'
  * boucle la plus chaude de l'app. `.matches` reste vivant (le navigateur le
  * tient à jour), donc la réactivité n'est pas perdue.
  */
-const touchQuery =
-  typeof window !== 'undefined' && window.matchMedia
-    ? window.matchMedia(TOUCH_QUERY)
-    : null
+const touchQuery = mediaQuery(TOUCH_QUERY)
+
+/**
+ * Sous cette largeur, le menu des lieux déplié mord sur une fiche ouverte : la
+ * fiche fait 880 px et se centre, le menu en prend 166 au bord gauche.
+ */
+const menuCoversPanelsQuery = mediaQuery('(max-width: 1240px)')
+
+function mediaQuery(query: string): MediaQueryList | null {
+  return typeof window !== 'undefined' && window.matchMedia ? window.matchMedia(query) : null
+}
 
 /** Version pure, utilisable hors React (ex. dans une boucle `useFrame`). */
 export function isTouchDevice(): boolean {
@@ -36,14 +43,23 @@ export function isTouchDevice(): boolean {
  * tester sans recharger la page.
  */
 export function useIsTouchDevice(): boolean {
-  const [touch, setTouch] = useState(isTouchDevice)
+  return useMatches(touchQuery)
+}
+
+/** Vrai quand le menu des lieux, déplié, recouvrirait un panneau ouvert. */
+export function useMenuCoversPanels(): boolean {
+  return useMatches(menuCoversPanelsQuery)
+}
+
+function useMatches(list: MediaQueryList | null): boolean {
+  const [matches, setMatches] = useState(() => list?.matches ?? false)
 
   useEffect(() => {
-    if (!touchQuery) return
-    const onChange = () => setTouch(touchQuery.matches)
-    touchQuery.addEventListener('change', onChange)
-    return () => touchQuery.removeEventListener('change', onChange)
-  }, [])
+    if (!list) return
+    const onChange = () => setMatches(list.matches)
+    list.addEventListener('change', onChange)
+    return () => list.removeEventListener('change', onChange)
+  }, [list])
 
-  return touch
+  return matches
 }

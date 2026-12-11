@@ -46,13 +46,6 @@ export function CameraRig() {
     const delta = Math.min(rawDelta, 0.05)
     const t = 1 - Math.exp(-CAMERA.damping * delta)
 
-    // Premier passage : la caméra est là où la prop `position` du Canvas l'a
-    // posée. Lerper depuis un vecteur nul la ferait plonger depuis l'origine.
-    if (!started.current) {
-      smoothed.current.copy(camera.position)
-      started.current = true
-    }
-
     /*
       Le passage d'un cadrage à l'autre, et pourquoi il n'y a pas de transition
       à écrire.
@@ -72,12 +65,6 @@ export function CameraRig() {
     offset.lerp(arena ? ARENA_OFFSET : FREE_OFFSET, t)
 
     desiredPosition.copy(playerTransform.position).add(offset)
-    // Le lissage travaille sur une position **non secouée**, et la secousse
-    // n'est ajoutée qu'ensuite. Lerper depuis la position secouée reviendrait à
-    // poursuivre le tremblement : le lissage l'absorberait en partie et en
-    // laisserait le reste comme une dérive résiduelle.
-    smoothed.current.lerp(desiredPosition, t)
-    camera.position.copy(smoothed.current)
 
     desiredTarget.copy(playerTransform.position)
     // Sur mobile, on vise plus bas : le joueur remonte au centre, au-dessus des
@@ -90,7 +77,19 @@ export function CameraRig() {
       : isTouch
         ? CAMERA.lookAtHeightMobile
         : CAMERA.lookAtHeight
-    lookAt.current.lerp(desiredTarget, t)
+    // Le lissage travaille sur une position **non secouée**, et la secousse
+    // n'est ajoutée qu'ensuite. Lerper depuis la position secouée reviendrait à
+    // poursuivre le tremblement : le lissage l'absorberait en partie et en
+    // laisserait le reste comme une dérive résiduelle.
+    //
+    // Premier passage : on se pose directement sur le bon cadrage. Partie d'un
+    // point visé nul, la caméra glissait vers le héros pendant les premières
+    // images, et sur téléphone il passait d'abord sous la bulle d'aide.
+    const first = !started.current
+    started.current = true
+    smoothed.current.lerp(desiredPosition, first ? 1 : t)
+    lookAt.current.lerp(desiredTarget, first ? 1 : t)
+    camera.position.copy(smoothed.current)
     // Visée calculée depuis la position non secouée : la caméra tremble en
     // translation sans se réorienter, et c'est le monde qui bouge à l'écran.
     camera.lookAt(lookAt.current)

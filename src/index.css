@@ -2175,7 +2175,9 @@ body:has(.lightbox) .teleport-menu {
 .touch-hint--teleport {
   align-self: center;
   margin-left: 8px;
-  max-width: min(215px, 56vw);
+  /* Elle part à 32 px du bord et s'arrête avant le milieu de l'écran : le héros
+     s'y tient, et la bulle le recouvrait. */
+  max-width: min(215px, calc(50vw - 64px));
 }
 
 /* Pointe vers l'onglet : un carré tourné de 45°, deux bords colorés comme

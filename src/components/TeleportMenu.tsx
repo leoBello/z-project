@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { isTouchDevice, useIsTouchDevice } from '../config/device'
+import { isTouchDevice, useIsTouchDevice, useMenuCoversPanels } from '../config/device'
 import { PORTFOLIO_LANDMARKS, type PortfolioSection } from '../config/landmarks'
 import { useI18n } from '../i18n/useI18n'
 import { useTouchHintsVisible } from '../state/touchHints'
+import { useConsentStore } from '../store/useConsentStore'
 import { useGameStore } from '../store/useGameStore'
 
 /**
@@ -49,13 +50,24 @@ export function TeleportMenu() {
   // déployé recouvrirait le coin haut-gauche de la zone du joystick, et un pouce
   // posé là déclencherait une téléportation au lieu d'un déplacement. L'onglet
   // vertical reste visible et le menu s'ouvre au toucher.
-  const [open, setOpen] = useState(() => !isTouchDevice())
+  const [openInGame, setOpenInGame] = useState(() => !isTouchDevice())
+  // Un panneau ouvert sur un écran étroit : le menu se replie pour ne pas le
+  // recouvrir, et retrouve son état quand le panneau se ferme. On peut toujours
+  // le déplier par-dessus, mais il faut le demander à chaque fois.
+  const covers = useMenuCoversPanels() && phase === 'paused'
+  const [openOverPanel, setOpenOverPanel] = useState(false)
+  const open = covers ? openOverPanel : openInGame
+  useEffect(() => {
+    if (covers) return () => setOpenOverPanel(false)
+  }, [covers])
   // Replié, l'onglet vertical ne ressemble pas à un menu : rien n'indique qu'il
   // s'ouvre, et sur mobile il n'y a ni survol ni curseur pour le suggérer. Une
   // bulle le dit, puis s'efface au premier contact avec l'écran, où qu'il ait
-  // lieu — pas seulement sur l'onglet.
+  // lieu — pas seulement sur l'onglet. Comme celle du joystick, elle attend la
+  // réponse au bandeau de cookies : sur téléphone ils se gênaient.
   const isTouch = useIsTouchDevice()
-  const showHint = useTouchHintsVisible()
+  const answered = useConsentStore((state) => state.choice !== null)
+  const showHint = useTouchHintsVisible() && answered
 
   // À l'écran de fin, un menu de voyage rapide n'a plus de sens.
   if (phase === 'gameover') return null
@@ -67,7 +79,7 @@ export function TeleportMenu() {
         className="teleport-menu__tab"
         aria-expanded={open}
         aria-label={dict.ui.teleport.tab}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => (covers ? setOpenOverPanel : setOpenInGame)((value) => !value)}
       >
         {dict.ui.teleport.tab}
       </button>
@@ -110,8 +122,9 @@ export function TeleportMenu() {
                   // de s'ouvrir : sur un écran étroit, il n'y a pas la place
                   // pour les deux. On le replie donc après la téléportation,
                   // l'onglet restant là pour sauter à la section suivante. Sur
-                  // desktop il reste ouvert — la modale ne le touche pas.
-                  if (isTouch) setOpen(false)
+                  // grand écran il reste ouvert — la modale ne le touche pas.
+                  setOpenOverPanel(false)
+                  if (isTouch) setOpenInGame(false)
                 }}
               >
                 <svg
