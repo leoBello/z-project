@@ -219,12 +219,12 @@
       "frontend": "Front-end",
       "backend": "Back-end",
       "cloud_devops": "Cloud et DevOps",
-      "data_ml": "Données et IA",
+      "data_ml": "IA et données",
       "tools_methods": "Outils et méthodes",
       "soft_skills": "Savoir-être"
     },
     "skillSummaries": {
-      "frontend": "Je construis des interfaces React, Next.js et TypeScript pensées pour durer : découpage en composants réutilisables, état maîtrisé — Redux Toolkit quand la donnée l'exige —, formulaires complexes, responsive et rendu tenu côté performance. Je les couvre de tests unitaires avec Jest, Vitest et React Testing Library, en testant le comportement plutôt que l'implémentation : sur une application de pilotage à forte volumétrie, plus de 80 % de couverture maintenus deux ans durant. J'ai aussi mené des applications Angular en production, et je maquette moi-même sous Figma quand le projet n'a pas de designer.",
+      "frontend": "Je construis des interfaces React, Next.js et TypeScript pensées pour durer : découpage en composants réutilisables, état maîtrisé — Redux Toolkit quand la donnée l'exige —, formulaires complexes, responsive et rendu tenu côté performance. Je les couvre de tests unitaires avec Jest, Vitest et React Testing Library, en testant le comportement plutôt que l'implémentation : sur une application de pilotage à forte volumétrie, plus de 80 % de couverture maintenus dans la durée. J'ai aussi mené des applications Angular en production, et je maquette moi-même sous Figma quand le projet n'a pas de designer.",
       "backend": "Je conçois et j'expose des API REST avec Node.js et Next.js, sur un modèle de données PostgreSQL ou Supabase réfléchi en amont plutôt que subi : schéma, contraintes, cloisonnement multi-utilisateurs par RLS. Autour viennent l'authentification et les rôles — OAuth 2.0, SSO, cycle de vie des tokens —, les paiements, les traitements asynchrones en arrière-plan, les architectures microservices event-driven quand la charge le justifie, et les intégrations tierces, SharePoint et Yousign comprises. Je sais aussi reprendre un back-end existant, Java EE inclus, et le faire évoluer sans fragiliser ce qui tourne déjà.",
       "cloud_devops": "Je déploie et j'exploite ce que je développe : Vercel, Firebase et Google Cloud, avec des pipelines CI/CD qui rejouent la suite de tests avant chaque mise en production. Je privilégie les livraisons petites et fréquentes, faciles à vérifier et à annuler, plutôt que les grandes mises en production événementielles — et je regarde les KPI après coup, parce qu'une fonctionnalité livrée n'est pas encore une fonctionnalité qui sert.",
       "data_ml": "J'intègre des modèles de langage là où ils tiennent leur promesse : assistants et recherche sur données métier, génération de contenu contrainte par un schéma strict donc vérifiable, agents qui appellent de vrais outils via le protocole MCP. Le problème technique est toujours le même — encadrer une sortie non déterministe pour qu'elle devienne une donnée exploitable, avec relecture humaine là où l'erreur coûte cher. Passé auparavant par la recherche au Laboratoire d'Informatique de Grenoble, où j'ai entraîné des réseaux de neurones convolutifs avec PyTorch et intégré le modèle obtenu dans un robot Pepper, j'en garde la capacité à lire un article, comprendre un modèle et évaluer honnêtement ce qu'une brique d'IA apporte — ou non — à un produit.",
@@ -236,13 +236,14 @@
       "linkedin": "LinkedIn",
       "github": "GitHub",
       "malt": "Profil Malt",
-      "intro": "Basé à {location}. Ouvert aux missions front-end et full-stack."
+      "codeur": "Profil Codeur",
+      "intro": "Basé à {location}, sur place dans les Bouches-du-Rhône ou à distance partout. Devis clair sous 24 h, au forfait."
     },
     "portfolio": {
       "previous": "Précédent",
       "next": "Suivant",
       "close": "Fermer",
-      "personalProject": "Projet personnel",
+      "visitSite": "Voir le site en ligne",
       "position": "{current} sur {total}",
       "photoPrevious": "Photo précédente",
       "photoNext": "Photo suivante",
@@ -392,16 +393,158 @@
   },
   "about": {
     "name": "Léo Bello",
-    "title": "Développeur Full-Stack — React, Next.js, TypeScript, PostgreSQL",
+    "title": "Développeur web et IA à Marseille : automatisations, sites, applications web et mobiles",
+    "tagline": "Automatisations et assistants IA, sites, applications web et mobiles, de la maquette à la mise en ligne. 7 ans d'expérience (FDJ, Yooz). Livré testé, documenté, et vous gardez la main.",
     "location": "Marseille, Provence-Alpes-Côte d'Azur, France",
-    "bio": "Développeur full-stack, sept ans passés sur des applications qui n'ont pas le droit de casser : le pilotage commercial de 29 000 points de vente pour La Française des Jeux, un SaaS de facturation utilisé dans plus de cinquante pays, une application de gestion locative écrite from scratch en TDD. Je tiens un produit de l'interface jusqu'à la base de données, ou je reprends un existant — sa dette, ses versions en retard, ses lenteurs — et je le livre testé, documenté et reprenable par le développeur suivant.\n\nCe que je construis : des dashboards, des back-offices, des espaces clients, des MVP. Côté interface, React, Next.js et TypeScript — architecture de composants, gestion d'état, formulaires complexes, rendu tenu en performance. Côté serveur, des API REST Node.js et Next.js sur un modèle de données PostgreSQL ou Supabase pensé avant d'être écrit, et tout ce qui va autour : authentification et rôles, OAuth 2.0 et SSO, paiements, intégrations tierces, architectures event-driven quand la charge le justifie, déploiement continu. Et l'IA quand elle sert le produit plutôt que l'argumentaire : intégration d'API LLM sous schéma strict, assistants sur données métier, agents outillés.\n\nCe qui tient l'ensemble tient en peu de choses : les tests écrits avant le code et plus de 80 % de couverture maintenus dans la durée, des revues de code argumentées, des pipelines CI/CD qui rejouent la suite avant chaque livraison, une démonstration chaque semaine plutôt qu'un effet d'annonce à la fin. Prospeo et SignFlow, deux produits cadrés, développés, sécurisés et mis en ligne seul, en sont la forme la plus complète.",
+    "bio": "Vous voulez automatiser une tâche, lancer un assistant IA, créer un site ou une application web ou mobile ? Je m'en occupe de bout en bout et je vous rends un projet propre : testé, documenté, que vous pilotez seul.\n\nAutomatisations et IA : assistants IA qui répondent au téléphone, sur WhatsApp ou par chat, traitement de documents par IA, automatisations n8n, connexion entre vos outils (API Claude et OpenAI).\n\nSites et boutiques en ligne : site vitrine, site avec réservation et paiement, boutique Shopify ou WooCommerce, WordPress sur mesure, site bilingue. Référencement et mesure d'audience compris.\n\nApplications web et mobiles : MVP, SaaS, tableau de bord, back-office, espace client, application installable (PWA). Connexion et rôles, paiements, base de données.\n\nReprise et maintenance : bugs, évolutions, lenteurs, montée de version, reprise d'un code laissé par un autre prestataire.\n\nAvant le freelance, 7 ans sur des applications qui n'ont pas le droit de casser : le pilotage commercial de 29 000 points de vente pour la Française des Jeux, un SaaS de facturation utilisé dans plus de 50 pays chez Yooz.\n\nComment ça se passe : un devis clair sous 24 h, au forfait, avant tout démarrage ; quand le projet s'y prête, une maquette ou une démo avant de vous engager ; des points réguliers sur l'avancement, pour que vous ne soyez jamais dans le flou ; une livraison avec le code, les accès, un guide d'utilisation et la documentation. Aucune dépendance à moi.\n\nReact, Next.js, TypeScript, Node.js, PostgreSQL, Supabase, n8n, API Claude et OpenAI, WordPress, Shopify, Vitest, Playwright. Basé à Marseille, sur place dans les Bouches-du-Rhône ou à distance partout. Français, anglais et portugais courants.",
     "website": "leobello.dev"
   },
   "projects": [
     {
+      "id": "assistant-ia-agence",
+      "name": "Assistant commercial IA",
+      "tagline": "Appels, agenda et devis pour les artisans",
+      "pitch": "Assistant IA qui répond au téléphone pour des artisans, prend les rendez-vous et relance les devis, avec un espace de pilotage multi-entreprises pour l'agence.",
+      "client": "Agence d'automatisation IA, Marseille",
+      "screenshots": [
+        {
+          "src": "/projects/assistant-ia-agence.webp",
+          "caption": "L'espace de l'agence sur ordinateur : le temps gagné par ses clients, l'assistant actif chez chacun et un déploiement en cours. Sur téléphone, la page où l'on essaie l'assistant d'un artisan. Noms fictifs.",
+          "fit": "contain"
+        }
+      ],
+      "period": "2026",
+      "summary": "Une agence marseillaise d'automatisation par l'IA vend à des artisans et des petites entreprises un assistant qui ne laisse filer aucun client. J'en suis le partenaire technique : je conçois et développe le produit complet.",
+      "approach": "Quand l'artisan est sur un chantier, l'assistant décroche, comprend la demande et la note. Il propose un créneau libre ou un rappel, directement dans l'agenda de l'artisan, prépare devis et factures, puis relance par SMS les devis restés sans réponse. Chaque appel est résumé dans un espace clair, sur ordinateur comme sur téléphone.",
+      "outcome": "Pour l'agence, un espace de pilotage multi-entreprises : chaque client a ses données isolées, ses accès et ses réglages, et l'agence suit tous ses clients depuis un seul écran. Prototype en test chez deux professionnels pilotes, couvert par 232 scénarios de test de bout en bout.",
+      "tags": ["React", "TypeScript", "Node.js", "PostgreSQL", "Multi-entreprises", "Agent vocal", "API Claude", "Docker"]
+    },
+    {
+      "id": "studio-agents",
+      "name": "Studio d'agents IA",
+      "tagline": "Un assistant IA en cinq minutes",
+      "pitch": "Démo qui crée en quelques minutes l'assistant IA d'un professionnel, capable de répondre à ses clients et de prendre rendez-vous.",
+      "client": "Projet personnel, démo",
+      "screenshots": [
+        {
+          "src": "/projects/studio-agents.webp",
+          "caption": "Le back-office en thème sombre : la conversation avec l'assistant, la fiche du client remplie en direct et l'agenda de la semaine. Sur téléphone, l'assistant propose les créneaux libres. Noms fictifs.",
+          "fit": "contain"
+        }
+      ],
+      "period": "2026",
+      "summary": "Une démo que je fais essayer aux artisans et aux petites entreprises : en quelques minutes, ils voient naître leur propre assistant IA, à leur nom, et le testent comme le ferait un de leurs clients.",
+      "approach": "L'assistant se crée à partir du site du professionnel, ou de cinq questions s'il n'en a pas : prestations, tarifs, horaires, zone, ton. Le visiteur lui écrit ou lui envoie un message vocal, comme sur WhatsApp ; l'assistant répond avec les informations de l'entreprise, propose les créneaux libres de la semaine et réserve directement. Le professionnel voit son back-office se remplir en direct, puis installe l'application sur son téléphone.",
+      "outcome": "Un assistant IA utile tient à peu de choses bien faites : il ne répond qu'avec ce que l'entreprise lui a appris, il sait dire quand il ne sait pas, et il débouche sur une action concrète, ici un rendez-vous. Les noms visibles sur l'image sont fictifs.",
+      "tags": ["React", "TypeScript", "PWA", "API Claude", "Messages vocaux", "TDD", "Design system", "Thèmes clair et sombre"]
+    },
+    {
+      "id": "lettres-de-famille",
+      "name": "Lettres de famille",
+      "tagline": "Des manuscrits au livre",
+      "pitch": "1 876 photos de lettres manuscrites transcrites par IA, puis mises en livre.",
+      "client": "Particulier",
+      "screenshots": [
+        {
+          "src": "/projects/lettres-de-famille.webp",
+          "caption": "Une lettre transcrite : la photo de l'original avec sa loupe, le texte relu à côté avec un mot à vérifier surligné, et le livre qui en est tiré. Noms et lettre fictifs.",
+          "fit": "contain"
+        }
+      ],
+      "period": "2026",
+      "summary": "Près de 500 lettres manuscrites des années 1940, conservées par une famille. Ma cliente voulait pouvoir les lire, puis en faire un livre. J'ai conçu l'outil privé qui permet les deux, sans aucune connaissance technique.",
+      "approach": "1 876 photos transcrites par IA, affichées à côté de l'original, avec une loupe pour revenir à l'écriture d'époque. Les mots incertains sont surlignés : l'IA propose une correction, ma cliente l'accepte ou la refuse. Recherche, écoute à voix haute, notes et remise en ordre des pages facilitent la relecture ; vient ensuite le livre, une édition pour la famille et une pour le grand public, en 14 chapitres, avec couverture, cahier de photos, export Word et PDF.",
+      "outcome": "L'IA peut traiter un gros volume de documents sans décider à la place de son utilisateur : elle fait le travail long, signale ce dont elle n'est pas sûre et laisse le dernier mot à l'humain. Par respect pour la famille, les noms, la lettre et le livre visibles sur l'image sont fictifs.",
+      "tags": ["React 19", "TypeScript", "Vite", "Cloudflare Workers", "Transcription par IA", "Export PDF et Word", "Vitest", "Playwright"]
+    },
+    {
+      "id": "beyondparis-escape",
+      "name": "BeyondParis Escape",
+      "tagline": "Site bilingue et réservation en ligne",
+      "pitch": "Site bilingue avec réservation et acompte en ligne, que le client gère seul.",
+      "client": "BeyondParis Escape",
+      "website": "https://beyondparisescape.com",
+      "screenshots": [
+        {
+          "src": "/projects/beyondparis-escape.webp",
+          "caption": "L'accueil du site en français sur ordinateur et, sur téléphone, la première des trois étapes de réservation : choisir sa journée dans le calendrier.",
+          "fit": "contain"
+        }
+      ],
+      "period": "2026",
+      "summary": "BeyondParis Escape propose des journées privées au départ de Paris, entre châteaux royaux et villages de charme. Il lui fallait un site en français et en anglais, à la hauteur de l'expérience, qui prenne les réservations et les acomptes sans intervention.",
+      "approach": "Le voyageur réserve en trois étapes : il choisit son escapade, sa date et ses options, puis règle un acompte de 30 % par carte. Un seul calendrier pour toutes les escapades, donc jamais de double réservation ; un prix calculé selon le nombre de voyageurs, les options de saison et les billets des châteaux ; des e-mails automatiques dans sa langue et un message WhatsApp déjà rédigé pour organiser la journée.",
+      "outcome": "Un site élégant qui est aussi un vrai outil de vente : design, calendrier, paiement et e-mails forment une seule chaîne, livrée en ligne et documentée. Le client gère seul ses réservations, ses tarifs et ses dates fermées, avec un guide d'utilisation écrit pour lui.",
+      "tags": ["WordPress", "Thème sur mesure", "PHP 8", "PHPUnit", "API REST", "Stripe", "Polylang", "Données structurées"]
+    },
+    {
+      "id": "saisoneo",
+      "name": "Saisoneo",
+      "tagline": "Gestion locative saisonnière et espace voyageur",
+      "pitch": "Application de gestion locative saisonnière et espace voyageur.",
+      "client": "Saisoneo",
+      "mission": "saisoneo",
+      "screenshots": [
+        {
+          "src": "/projects/saisoneo-cockpit.webp",
+          "caption": "Le tableau de bord de la conciergerie sur ordinateur et sur téléphone : ce qui est à traiter par ordre d'urgence, et les arrivées et départs du jour.",
+          "fit": "contain"
+        },
+        {
+          "src": "/projects/saisoneo-guest.webp",
+          "caption": "Saisoneo Guest sur téléphone : le séjour et les formalités avant l'arrivée, les services à commander, la messagerie avec la conciergerie.",
+          "fit": "contain"
+        },
+        {
+          "src": "/projects/saisoneo.webp",
+          "caption": "Le tableau de bord du matin : les urgences triées par gravité, puis les arrivées et départs du jour avec l'état de chaque dossier."
+        },
+        {
+          "src": "/projects/saisoneo-2.webp",
+          "caption": "La fiche d'un séjour — les pièces manquantes par occupant, la caution et les paiements, et un journal où rien n'est effacé."
+        },
+        {
+          "src": "/projects/saisoneo-3.webp",
+          "caption": "Le planning de la semaine : séjours par canal, ménages assignés, et les rotations restées sans personne signalées d'emblée."
+        },
+        {
+          "src": "/projects/saisoneo-4.webp",
+          "caption": "Le même tableau de bord en thème sombre : le produit suit le thème du système."
+        }
+      ],
+      "period": "2026",
+      "summary": "Une plateforme SaaS de gestion locative saisonnière pour les conciergeries, agences, campings et résidences de tourisme, construite de zéro, du recueil du besoin à la mise en production. Côté professionnel, un tableau de bord qui trie les urgences et suit les séjours, les dossiers, les cautions et le planning. Côté voyageur, Saisoneo Guest : un lien personnel par séjour, sans compte ni application à installer.",
+      "approach": "L'espace voyageur réunit tout le séjour : livret d'accueil, informations d'arrivée, fiche de police et pièces d'identité de chaque occupant, caution, services payants et messagerie avec la conciergerie, aux couleurs de chaque professionnel, en français et en anglais. Réservations synchronisées par iCal (Airbnb, Booking, Abritel), paiements et cautions en ligne, intégrations SharePoint et Yousign, connexion OAuth 2.0 / SSO.",
+      "outcome": "Architecture modulaire dans un monorepo TypeScript, API typée de bout en bout, PostgreSQL (Supabase) avec isolation stricte entre clients, application installable (PWA), accessible, en thèmes clair et sombre. Développé en TDD, documenté, déployé en continu et hébergé en France.",
+      "tags": ["React", "Next.js", "TypeScript", "Supabase", "PostgreSQL", "PWA", "Hono", "oRPC", "Zod", "TDD", "OAuth 2.0", "CI/CD"]
+    },
+    {
+      "id": "vignerons-du-var",
+      "name": "Vignerons du Var",
+      "tagline": "Landing page d'expériences œnotouristiques",
+      "pitch": "Landing page bilingue de visites et dégustations, que les vignerons mettent à jour eux-mêmes.",
+      "client": "Bleu Tomate, agence de communication",
+      "website": "https://passezaudomaine.vigneron-independant-var.com",
+      "mission": "bleu-tomate",
+      "screenshots": [
+        {
+          "src": "/projects/vignerons-du-var.webp",
+          "caption": "L'accueil « Passez au domaine ! » sur ordinateur et sur téléphone, avec le bouton du quiz qui oriente le visiteur vers les domaines qui lui ressemblent.",
+          "fit": "contain"
+        }
+      ],
+      "period": "2025 — 2026",
+      "summary": "Pour Bleu Tomate, agence de communication marseillaise, je gère depuis 2025 la landing page « Passez au domaine ! » des Vignerons Indépendants Var-Alpes-Corse : un site en français et en anglais qui aide les visiteurs à trouver les domaines viticoles et les expériences près de chez eux.",
+      "approach": "Un quiz propose au visiteur les domaines qui lui ressemblent. Visites, dégustations et événements sont filtrables par thème, avec la date sur chaque carte, et les distances s'affichent depuis sa position. Les vignerons remplissent un formulaire Google : le site s'actualise tout seul, sans intervention.",
+      "outcome": "Un site que ses utilisateurs tiennent à jour eux-mêmes, livré de bout en bout en seul interlocuteur technique de l'agence : cadrage, maquettes, développement, mise en ligne et suivi, avec déploiement continu et tests de parcours automatisés.",
+      "tags": ["React", "TypeScript", "Vite", "Firebase", "Cloud Functions", "Google Apps Script", "Google Forms et Sheets", "CI/CD"]
+    },
+    {
       "id": "prospeo",
       "name": "Prospeo",
       "tagline": "Prospection automatisée de bout en bout",
+      "pitch": "Plateforme qui trouve des artisans sans site, leur crée un site et le met en ligne.",
+      "client": "Projet personnel",
       "screenshots": [
         {
           "src": "/projects/prospeo.webp",
@@ -446,6 +589,8 @@
       "id": "signflow",
       "name": "SignFlow",
       "tagline": "Veille d'offres triée par IA",
+      "pitch": "Veille d'offres d'emploi qui fusionne quatre sources et trie chaque offre par IA.",
+      "client": "Projet personnel",
       "screenshots": [
         {
           "src": "/projects/signflow.webp",
@@ -488,24 +633,6 @@
       "id": "saisoneo",
       "featured": true,
       "company": "Saisoneo",
-      "screenshots": [
-        {
-          "src": "/projects/saisoneo.webp",
-          "caption": "Le tableau de bord du matin : les urgences triées par gravité, puis les arrivées et départs du jour avec l'état de chaque dossier."
-        },
-        {
-          "src": "/projects/saisoneo-2.webp",
-          "caption": "La fiche d'un séjour — les pièces manquantes par occupant, la caution et les paiements, et un journal où rien n'est effacé."
-        },
-        {
-          "src": "/projects/saisoneo-3.webp",
-          "caption": "Le planning de la semaine : séjours par canal, ménages assignés, et les rotations restées sans personne signalées d'emblée."
-        },
-        {
-          "src": "/projects/saisoneo-4.webp",
-          "caption": "Le même tableau de bord en thème sombre : le produit suit le thème du système."
-        }
-      ],
       "role": "Développeur Full-Stack React / Next.js — conception from scratch, freelance",
       "period": "Février 2026 — Aujourd'hui",
       "location": "Marseille · à distance",
@@ -526,10 +653,17 @@
       "id": "sopra-steria",
       "featured": true,
       "company": "Française des Jeux / Sopra Steria",
+      "screenshots": [
+        {
+          "src": "/projects/fdj.webp",
+          "caption": "Les chiffres clés de la mission : 29 000 points de vente suivis partout en France, plus de 80 % de couverture de tests, une équipe Agile SAFe de cinq personnes.",
+          "fit": "contain"
+        }
+      ],
       "role": "Développeur Full-Stack React / TypeScript — application à forte volumétrie, CDI",
       "period": "Novembre 2023 — Avril 2025",
       "location": "Aix-en-Provence, Provence-Alpes-Côte d'Azur, France",
-      "description": "Application de pilotage commercial pour La Française des Jeux : les métriques de performance de près de 29 000 points de vente répartis sur toute la France, restituées en continu aux équipes terrain.\n\nFonctionnalités complexes en React, TypeScript et Redux Toolkit sur de fortes volumétries de données, au sein d'une équipe Agile de cinq personnes — deux développeurs, un tech lead, un QA — en méthodologie SAFe, avec PI Plannings aux côtés du design et du Product Manager.\n\nSur dix-huit mois, la qualité y est une contrainte de production et pas une intention : couverture de tests maintenue autour de 80 % (Jest, React Testing Library), revues de code, tests croisés entre développeurs et chiffrage des demandes fonctionnelles.",
+      "description": "Application de pilotage commercial pour La Française des Jeux : les métriques de performance de près de 29 000 points de vente répartis sur toute la France, restituées en continu aux équipes terrain.\n\nFonctionnalités complexes en React, TypeScript et Redux Toolkit sur de fortes volumétries de données, au sein d'une équipe Agile de cinq personnes — trois développeurs, un tech lead, un QA — en méthodologie SAFe, avec PI Plannings aux côtés du design et du Product Manager.\n\nSur dix-huit mois, la qualité y est une contrainte de production et pas une intention : couverture de tests maintenue autour de 80 % (Jest, React Testing Library), revues de code, tests croisés entre développeurs et chiffrage des demandes fonctionnelles.",
       "tags": ["React", "TypeScript", "Redux Toolkit", "Jest", "React Testing Library", "SAFe", "Agile"]
     },
     {
@@ -546,6 +680,13 @@
       "id": "yooz",
       "featured": true,
       "company": "Yooz",
+      "screenshots": [
+        {
+          "src": "/projects/yooz.webp",
+          "caption": "Les chiffres clés de la mission : une plateforme utilisée dans plus de 50 pays, des circuits de validation sur mesure, une pile React, Node.js et PostgreSQL.",
+          "fit": "contain"
+        }
+      ],
       "role": "Développeur Full-Stack React / Node.js — plateforme SaaS internationale, freelance",
       "period": "Mai 2022 — Mai 2023",
       "location": "Aimargues, Occitanie, France",
@@ -612,14 +753,15 @@
     "frontend": ["React", "Next.js", "TypeScript", "JavaScript", "Redux Toolkit", "Tailwind CSS", "Angular", "Architecture de composants", "React Testing Library", "Jest", "Vitest"],
     "backend": ["Node.js", "REST API", "PostgreSQL", "Supabase", "Firebase Firestore", "Java EE", "Modélisation de données", "Authentification et rôles", "Google Cloud Functions"],
     "cloud_devops": ["Vercel", "Firebase", "Google Cloud", "Cloud Computing", "CI/CD", "GitHub Actions", "GitLab CI", "Monorepo pnpm"],
-    "data_ml": ["Intégration d'API LLM", "OpenAI", "Claude", "Agents outillés", "MCP", "Machine Learning", "Deep Learning", "PyTorch", "Réseaux de neurones", "Robotique"],
-    "tools_methods": ["Git", "TDD", "Code Review", "Playwright", "Agile / SAFe", "Chiffrage", "Documentation technique", "SEO", "Développement assisté par IA", "WordPress", "Google Apps Script", "Google Analytics"],
+    "data_ml": ["Automatisation IA", "n8n", "Intégration d'API LLM", "OpenAI", "Claude", "Agents outillés", "MCP", "Machine Learning", "Deep Learning", "PyTorch", "Réseaux de neurones", "Robotique"],
+    "tools_methods": ["Git", "TDD", "Code Review", "Playwright", "Agile / SAFe", "Chiffrage", "Documentation technique", "SEO", "Développement assisté par IA", "WordPress", "Shopify", "Google Apps Script", "Google Analytics"],
     "soft_skills": ["Autonomie", "Cadrage du besoin", "Rigueur", "Interlocuteur unique", "Auto-formation", "Veille technologique", "Entrepreneuriat", "Collaboration transverse", "Anglais professionnel"]
   },
   "contact": {
     "email": "leobello.wd@gmail.com",
     "linkedin": "https://www.linkedin.com/in/leobellolinkedurl",
-    "github": "https://github.com/leoBello/",
+    "github": "https://github.com/leoBello",
+    "codeur": "https://www.codeur.com/-leobu3br",
     "malt": "https://www.malt.fr/profile/leobwebdev",
     "website": "leobello.dev",
     "location": "Marseille, France"

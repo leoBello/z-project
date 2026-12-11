@@ -51,6 +51,9 @@ export function SlideFigure({
   }
 
   const photo = photos[current]
+  // Décidé pour toute la diapositive et non photo par photo : un cadre qui
+  // changerait de rapport au milieu d'un carrousel ferait sauter le panneau.
+  const wide = photos.some((one) => one.fit === 'contain')
   // Une seule photo : ni chevrons ni pellicule. Des contrôles de navigation
   // devant un contenu unique ne font que poser la question de ce qu'ils sont
   // censés faire — la même règle qu'au pied du panneau.
@@ -58,7 +61,7 @@ export function SlideFigure({
   const go = (step: number) => onSelect((current + step + photos.length) % photos.length)
 
   return (
-    <div className="portfolio__figure">
+    <div className={wide ? 'portfolio__figure portfolio__figure--wide' : 'portfolio__figure'}>
       <div className="portfolio__frame">
         {/*
           Toute la capture est la cible d'agrandissement. Viser une icône de

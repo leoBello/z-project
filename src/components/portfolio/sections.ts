@@ -1,5 +1,6 @@
 import type { PortfolioSection } from '../../config/landmarks'
 import { format, type Dictionary } from '../../i18n'
+import { nonBreaking } from '../../i18n/typography'
 import type { MotifId } from './illustration/motifs'
 
 /**
@@ -33,6 +34,22 @@ export interface PortfolioPhoto {
    * écrite, si.
    */
   caption: string
+  /**
+   * `contain` : l'image doit se voir en entier.
+   *
+   * Le cadre impose un 4:3 recadré par le haut, ce qui convient à une capture
+   * d'écran — son en-tête suffit à la reconnaître. Une maquette ordinateur et
+   * téléphone, elle, est une composition : recadrée, elle perd le téléphone
+   * posé à droite, et un visuel chiffré perd ses chiffres. Le cadre de la
+   * diapositive prend donc leur rapport, 1376 × 730. Le choix est écrit
+   * dans le contenu plutôt que deviné d'après le rapport de l'image, parce que
+   * ce rapport n'est connu qu'au chargement : le cadre changerait de mode sous
+   * les yeux du visiteur.
+   *
+   * `string` et non le littéral : un JSON importé ne garde pas ses littéraux.
+   * Toute autre valeur que `contain` vaut l'absence.
+   */
+  fit?: string
 }
 
 export interface PortfolioSlide {
@@ -72,38 +89,61 @@ export interface PortfolioSlide {
  * Ordre d'affichage des familles de compétences.
  *
  * Écrit à la main plutôt que dérivé de `Object.keys` : l'ordre d'un objet JSON
- * n'est pas un contrat, et on veut le front-end en premier — c'est le sujet du
- * poste visé, pas une catégorie parmi six.
+ * n'est pas un contrat, et on veut l'IA en premier — c'est ce que cherchent les
+ * clients, et l'ordre du profil publié partout ailleurs.
  */
 const SKILL_GROUPS = [
+  'data_ml',
   'frontend',
   'backend',
   'cloud_devops',
-  'data_ml',
   'tools_methods',
   'soft_skills',
 ] as const
 
 export function buildSlides(section: PortfolioSection, dict: Dictionary): PortfolioSlide[] {
+  return rawSlides(section, dict).map((slide) => ({
+    ...slide,
+    meta: slide.meta && nonBreaking(slide.meta),
+    paragraphs: slide.paragraphs?.map(nonBreaking),
+    photos: slide.photos?.map((photo) => ({ ...photo, caption: nonBreaking(photo.caption) })),
+  }))
+}
+
+function rawSlides(section: PortfolioSection, dict: Dictionary): PortfolioSlide[] {
   switch (section) {
     case 'projects': {
-      // Les produits personnels ouvrent la section, devant les missions
-      // client. Ce sont les seuls dont le périmètre est tenu de bout en bout —
-      // décision produit, architecture, mise en ligne — donc ceux qui montrent
-      // le plus de ce que sait faire l'auteur, et pas seulement ce qu'on lui a
-      // confié.
+      // Les réalisations ouvrent la section, devant les missions en équipe,
+      // dans l'ordre où le dictionnaire les met en avant. Ce sont celles dont
+      // le périmètre est tenu de bout en bout — cadrage, conception, mise en
+      // ligne — donc celles qui montrent le plus de ce que sait faire l'auteur,
+      // et pas seulement ce qu'on lui a confié.
       const products = dict.projects.map((project, index) => ({
         id: project.id,
         accentIndex: index,
         title: project.name,
-        meta: `${dict.ui.portfolio.personalProject} · ${project.tagline} · ${project.period}`,
+        // Le client est omis quand il porte le nom du projet : « BeyondParis
+        // Escape · BeyondParis Escape · … » ne dirait rien de plus.
+        meta: [project.client === project.name ? null : project.client, project.tagline, project.period]
+          .filter(Boolean)
+          .join(' · '),
         // Tableau vide = pas de capture disponible, on retombe sur
         // l'illustration. `undefined` plutôt qu'un tableau vide : le panneau
         // n'a alors qu'un seul cas d'absence à connaître.
         photos: project.screenshots.length > 0 ? project.screenshots : undefined,
         paragraphs: [project.summary, project.approach, project.outcome],
         tags: project.tags,
+        // Un site en ligne se montre mieux qu'il ne se décrit : quand la
+        // réalisation est publique, le lien est le dernier mot de la diapositive.
+        links: project.website
+          ? [{ label: dict.ui.portfolio.visitSite, href: project.website }]
+          : undefined,
       }))
+
+      // Une mission racontée comme réalisation ne se raconte pas deux fois.
+      // Elle reste dans `experience` — le parcours, le CV et la page texte en
+      // ont besoin —, mais sa diapositive cède la place au projet qui la montre.
+      const told = new Set(dict.projects.map((project) => project.mission).filter(Boolean))
 
       // L'index conservé est celui du tableau **complet** : masquer un projet
       // ne doit pas reteindre tous les suivants. Il est décalé du nombre de
@@ -111,7 +151,7 @@ export function buildSlides(section: PortfolioSection, dict: Dictionary): Portfo
       // teinte de la première diapositive.
       const missions = dict.experience
         .map((entry, position) => ({ entry, position }))
-        .filter(({ entry }) => entry.featured)
+        .filter(({ entry }) => entry.featured && !told.has(entry.id))
         .map(({ entry, position }) => ({
           id: entry.id,
           accentIndex: products.length + position,
@@ -139,7 +179,7 @@ export function buildSlides(section: PortfolioSection, dict: Dictionary): Portfo
           motif: 'lattice',
           title: dict.about.name,
           meta: `${dict.about.title} · ${dict.about.location}`,
-          // La biographie est rédigée en deux blocs séparés par une ligne vide.
+          // La biographie est rédigée en blocs séparés par une ligne vide.
           // On respecte ce découpage plutôt que de tout couler en un pavé.
           paragraphs: dict.about.bio.split('\n\n'),
         },
@@ -185,6 +225,7 @@ export function buildSlides(section: PortfolioSection, dict: Dictionary): Portfo
             { label: dict.ui.contactLabels.linkedin, href: dict.contact.linkedin },
             { label: dict.ui.contactLabels.github, href: dict.contact.github },
             { label: dict.ui.contactLabels.malt, href: dict.contact.malt },
+            { label: dict.ui.contactLabels.codeur, href: dict.contact.codeur },
           ],
         },
       ]

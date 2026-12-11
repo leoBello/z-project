@@ -4,10 +4,9 @@ Mini-jeu 3D navigateur inspiré de Zelda, pour portfolio front-end.
 Direction artistique : **diorama low-poly cozy** — cel-shading, FOV étroit,
 tilt-shift. La recette caméra + post-traitement du HD-2D, appliquée à de la 3D.
 
-Dernière mise à jour : 21 septembre 2026 — les lieux remarquables : neuf
-endroits des quatre cartes qui se nomment en y arrivant — un gué, un pont,
-une rotonde, une porte, un sommet, une chaussée, deux bassins, un creuset —
-sans rien emprunter à la machinerie des monuments.
+Dernière mise à jour : 11 décembre 2026 — la vitrine : huit réalisations
+illustrées dans le panneau des projets, une page indexable par réalisation et
+par langue, et un accueil dont le texte survit au démarrage du jeu.
 
 ---
 
@@ -672,6 +671,40 @@ sans rien emprunter à la machinerie des monuments.
 - Tout le texte visible passe par le dictionnaire : HUD, Game Over, rappels de
   touches, noms de biomes, noms de lieux, panneau portfolio
 - Sélecteur FR/EN, préférence persistée, `<html lang>` posé dès le premier rendu
+
+### Vitrine et référencement
+- **Huit réalisations** dans `projects`, dans l'ordre de mise en avant — l'IA
+  d'abord (assistant commercial, studio d'agents, lettres de famille), puis
+  BeyondParis Escape, Saisoneo, Vignerons du Var, Prospeo, SignFlow. Chaque
+  projet porte un `client`, une phrase `pitch` (celle que reprennent llms.txt
+  et la liste de l'accueil), un `website` quand il est public et, s'il raconte
+  une mission du parcours, `mission` : la diapositive de cette mission est
+  alors retirée du panneau pour ne pas montrer deux fois Saisoneo ou Bleu Tomate
+- Visuels `public/projects/*.webp` tirés des maquettes de `public/vitrine/`
+  (gardées en PNG/JPEG : ce sont les images de partage Open Graph, le WebP n'est
+  pas lu partout). Une maquette ordinateur + téléphone porte `fit: "contain"` :
+  le cadre de sa diapositive prend son rapport (1376 × 730) au lieu du 4:3, qui
+  la recadrerait et lui ferait perdre son téléphone. FDJ et Yooz ont leur
+  visuel chiffré de la même façon
+- Sur téléphone, la navigation du panneau reste collée en bas, et changer de
+  projet remonte à son image. Les espaces insécables du français sont posées à
+  l'affichage (`src/i18n/typography.ts`)
+- **Le texte de l'accueil vit hors de `#root`** (`#seo-content`). Il était
+  dedans, React 19 le vidait, et la page rendue que lit Google ne gardait qu'un
+  `<canvas>` et deux liens. Masqué visuellement, présent pour les robots et
+  les lecteurs d'écran, il se déploie en panneau quand la tabulation y entre
+  et s'affiche en plein écran sans JavaScript. `plugins/seo.test.ts` échoue
+  s'il retourne dans `#root`
+- Pages générées au build par `plugins/seo.ts` : `/profil/`, `/en/profile/`,
+  `/projets/<id>/` et `/en/projects/<id>/`, plus `sitemap.xml` (plus écrit à
+  la main), `llms.txt` et `llms-full.txt`. JSON-LD : `Person` (`sameAs` :
+  LinkedIn, Codeur, Malt, GitHub), `ProfessionalService` (Marseille,
+  Bouches-du-Rhône, France), `ItemList` des réalisations, une œuvre par
+  réalisation, fil d'Ariane sur chaque page de réalisation
+- Positionnement : « Développeur web et IA à Marseille : automatisations,
+  sites, applications web et mobiles ». Les textes viennent du profil validé
+  (dépôt de pilotage, `commercial/vitrine/profil-maitre.md` et
+  `realisations.md`) ; rien n'y est à inventer
 
 ### Temps de jeu
 - **Horloge de jeu unique** (`src/state/gameClock.ts`) : tous les délais de

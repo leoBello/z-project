@@ -1,41 +1,48 @@
 /**
  * Contenu de référencement, dérivé des dictionnaires du jeu.
  *
- * Quatre sorties, construites ici et posées par `seo.ts` :
+ * Sorties construites ici et posées par `seo.ts` :
  *
- *   - le **repli** injecté dans `#root` (visiteurs sans JavaScript) ;
- *   - deux **pages texte**, `/profil/` et `/en/profile/` — ce sont elles qui
- *     portent le référencement, voir la note ci-dessous ;
- *   - **`/llms.txt`**, un résumé en Markdown à destination des moteurs
+ *   - le **contenu lisible de l'accueil**, posé à côté de `#root` et non dedans
+ *     — voir la note ci-dessous ;
+ *   - deux **pages profil**, `/profil/` et `/en/profile/` ;
+ *   - une **page par réalisation**, `/projets/<id>/` et `/en/projects/<id>/` ;
+ *   - le **sitemap**, avec l'appariement `hreflang` de chaque paire ;
+ *   - **`/llms.txt`** et **`/llms-full.txt`**, à destination des moteurs
  *     génératifs ;
  *   - le **JSON-LD** de chaque page.
  *
- * ## Pourquoi des pages texte séparées
+ * ## Pourquoi le contenu de l'accueil vit hors de `#root`
  *
- * Le robot de Google exécute le JavaScript. Il voit donc la page *rendue* :
- * React vide `#root`, le repli disparaît, et il ne reste qu'un `<canvas>` sans
- * un mot de texte. Le repli ne protège que le cas « sans JS », qui n'est plus
- * le cas majoritaire des robots. Les pages texte sont la réponse : des
- * documents statiques, complets et honnêtes — le même contenu que le jeu
- * affiche, en HTML — atteignables par un lien réel depuis l'accueil et
- * déclarés au sitemap.
+ * Le robot de Google exécute le JavaScript et lit la page *rendue*. Or React 19
+ * vide son conteneur au premier rendu : tout ce qui était écrit dans `#root`
+ * disparaissait, et l'accueil rendu ne gardait qu'environ 230 caractères et deux
+ * liens — un `<canvas>` ne contient pas de texte. Posé en frère de `#root`, le
+ * même contenu survit au démarrage du jeu. Il est masqué visuellement mais
+ * reste dans l'arbre d'accessibilité : c'est l'équivalent texte de la scène 3D,
+ * ce que lit un lecteur d'écran, et il se dévoile dès que la tabulation y entre
+ * (voir `index.html`). Sans JavaScript, il s'affiche en plein écran.
  *
- * ## Pourquoi deux langues
+ * ## Pourquoi des pages séparées
  *
- * Le jeu est bilingue derrière un sélecteur, à une seule URL : un moteur ne
- * peut donc en indexer qu'une version. Les deux pages texte donnent à chaque
- * langue son adresse propre, appariées par `hreflang`. Ça ouvre la moitié
- * anglophone des recherches, et ça compte doublement côté moteurs génératifs,
- * dont l'essentiel des questions techniques sont posées en anglais.
+ * Le jeu est bilingue derrière un sélecteur, à une seule URL, et ses projets
+ * s'ouvrent dans un panneau : un moteur ne peut indexer ni l'anglais ni une
+ * réalisation en particulier. Les pages profil donnent à chaque langue son
+ * adresse ; les pages de réalisation donnent à chaque projet la sienne, ce qui
+ * permet de remonter sur « site avec réservation en ligne » ou « transcription
+ * de lettres par IA » plutôt que sur le seul nom de l'auteur.
  *
  * ## GEO (référencement dans les moteurs génératifs)
  *
  * Un modèle de langage cite ce qu'il peut lire et vérifier : des phrases
  * complètes, factuelles, qui répondent à une question posée en langage naturel.
- * D'où la FAQ (« Qui est… », « Est-il disponible… », « Comment le contacter »),
- * le bloc des prestations et `llms.txt` : ce sont les formulations qu'un moteur
- * reprendra, et elles sont adossées au même JSON-LD pour lever toute ambiguïté
- * d'identité.
+ * D'où la FAQ, la phrase de présentation (`pitch`) de chaque réalisation et
+ * `llms.txt` : ce sont les formulations qu'un moteur reprendra, adossées au
+ * même JSON-LD pour lever toute ambiguïté d'identité.
+ *
+ * Tout le texte vient de `src/i18n/*.json`, les fichiers que le jeu affiche, à
+ * l'exception des prestations et de la pile technique ci-dessous : une phrase
+ * corrigée dans le jeu l'est partout au build suivant.
  */
 
 export const SITE_URL = 'https://leobello.dev'
@@ -51,9 +58,16 @@ export type Locale = (typeof LOCALES)[number]
  * bouger à chaque déploiement sans qu'un mot ait changé finit par ne plus les
  * croire. À bouger quand le dictionnaire change, pas quand le code change.
  */
-export const CONTENT_UPDATED = '2026-09-15'
+export const CONTENT_UPDATED = '2026-12-11'
+
+interface Photo {
+  src: string
+  caption: string
+  fit?: string
+}
 
 interface Experience {
+  id: string
   company: string
   role: string
   period: string
@@ -61,23 +75,38 @@ interface Experience {
   description: string
   tags: readonly string[]
   featured: boolean
+  screenshots?: readonly Photo[]
 }
 
-/** Produit personnel : conçu, développé et mis en ligne de bout en bout. */
-interface Project {
+/** Une réalisation : pour un client, ou un produit personnel. */
+export interface Project {
   id: string
   name: string
   tagline: string
+  /** Une phrase factuelle, autonome : celle qu'un moteur reprendra telle quelle. */
+  pitch: string
+  client: string
+  /** Adresse publique, quand la réalisation est en ligne et visitable. */
+  website?: string
+  /** Mission de `experience` que cette réalisation raconte, s'il y en a une. */
+  mission?: string
+  screenshots: readonly Photo[]
   period: string
   summary: string
   approach: string
   outcome: string
-  screenshot: string
   tags: readonly string[]
 }
 
 export interface Dict {
-  about: { name: string; title: string; location: string; bio: string; website: string }
+  about: {
+    name: string
+    title: string
+    tagline: string
+    location: string
+    bio: string
+    website: string
+  }
   projects: readonly Project[]
   experience: readonly Experience[]
   education: readonly { school: string; degree: string; period: string }[]
@@ -87,13 +116,14 @@ export interface Dict {
     linkedin: string
     github: string
     malt: string
+    codeur: string
     website: string
     location: string
   }
   ui: {
     sections: Record<string, string>
     skillGroups: Record<string, string>
-    portfolio: { personalProject: string }
+    portfolio: { visitSite: string }
   }
 }
 
@@ -102,10 +132,10 @@ export type Dicts = Record<Locale, Dict>
 
 /** Ordre d'affichage des familles de compétences, aligné sur `sections.ts`. */
 const SKILL_GROUPS = [
+  'data_ml',
   'frontend',
   'backend',
   'cloud_devops',
-  'data_ml',
   'tools_methods',
   'soft_skills',
 ] as const
@@ -116,15 +146,18 @@ interface Service {
 }
 
 interface Copy {
-  /** Chemin de la page texte, sans barre de tête : URL, canonique et nom de fichier. */
+  /** Chemin de la page profil, sans barre de tête : URL, canonique et nom de fichier. */
   path: string
+  /** Préfixe des pages de réalisation, même convention. */
+  projectsPath: string
   htmlLang: string
   ogLocale: string
   title: string
   description: string
   /**
    * Titres de section. Volontairement littéraux : « Projets » côté jeu désigne
-   * les missions, mais un robot — et un recruteur — attend « Expérience » ici.
+   * réalisations et missions mêlées, mais un robot — et un client — attend
+   * « Réalisations » et « Expérience » séparées.
    */
   headings: {
     bio: string
@@ -137,15 +170,30 @@ interface Copy {
     faq: string
   }
   services: readonly Service[]
-  /** Chapô de la page texte, avec ses liens sortants. */
+  /** La pile technique, dans l'ordre du profil publié sur Malt et Codeur. */
+  stack: string
+  /** Chapô de la page profil, avec ses liens sortants. */
   lede: { prefix: string; game: string; separator: string; malt: string }
   labels: {
+    /** Entre un libellé et sa valeur : l'espace avant le deux-points est française. */
+    colon: string
     technologies: string
     email: string
     maltProfile: string
+    codeurProfile: string
     otherLanguage: string
     textVersion: string
     noScript: string
+    client: string
+    period: string
+    seeProject: string
+    otherProjects: string
+    home: string
+    whatItDoes: string
+    whatItShows: string
+    breadcrumb: string
+    /** Attribution ajoutée à la description d'une page de réalisation. */
+    byline: string
   }
   faq: (dict: Dict) => readonly { question: string; answer: string }[]
 }
@@ -162,72 +210,30 @@ export function esc(value: string): string {
     .replace(/"/g, '&quot;')
 }
 
-/** Toutes les compétences, dédoublonnées, dans l'ordre des familles. */
-export function allSkills(dict: Dict): string[] {
-  const seen = new Set<string>()
-  for (const group of SKILL_GROUPS) {
-    for (const skill of dict.skills[group] ?? []) seen.add(skill)
-  }
-  return [...seen]
-}
-
 /**
- * Compétences déclarées **plus** technologies réellement employées dans les
- * produits personnels.
+ * L'accroche : la description de l'auteur partout où il en faut une.
  *
- * Vite, Zod, Astro ou RLS n'apparaissent dans aucune famille de compétences,
- * alors qu'ils portent un projet entier. Les ajouter ici n'invente rien : le
- * projet qui les emploie est décrit sur la même page, juste au-dessus.
+ * Et non le premier paragraphe de la bio, qui s'adresse au visiteur (« Vous
+ * avez un site à créer ? ») : repris hors contexte comme description d'une
+ * personne, il ne dirait pas qui elle est.
  */
-function knowsAbout(dict: Dict): string[] {
-  const seen = new Set(allSkills(dict))
-  for (const project of dict.projects) {
-    for (const tag of project.tags) seen.add(tag)
-  }
-  return [...seen]
-}
-
-/** Premier paragraphe de la bio : sert de description partout. */
 function intro(dict: Dict): string {
-  return dict.about.bio.split('\n\n')[0]
+  return dict.about.tagline
 }
 
-/**
- * Un texte à plusieurs blocs ramené à une ligne.
- *
- * Les réponses de FAQ partent dans du JSON-LD, où une valeur est une chaîne :
- * les sauts de ligne d'une description de mission n'y ont pas de sens et ne
- * feraient qu'encombrer la donnée structurée.
- */
+/** Un texte à plusieurs blocs ramené à une ligne, pour `llms-full.txt`. */
 function flatten(text: string): string {
   return text.split('\n\n').join(' ')
 }
 
-/** La mission en cours, celle que la FAQ et `worksFor` citent. */
-function currentJob(dict: Dict): Experience | undefined {
-  return dict.experience.find((job) => job.featured)
+/** Une adresse relative de `public/` rendue absolue, pour le JSON-LD et l'Open Graph. */
+function absolute(src: string): string {
+  return src.startsWith('http') ? src : `${SITE_URL}${src}`
 }
 
-/**
- * La pile technique seule, sans l'intitulé de poste qui la précède.
- *
- * `about.title` s'écrit « Développeur Full-Stack — React, Next.js, … » : posé
- * tel quel au milieu d'une phrase, il donne « is a Full-Stack Developer —
- * React, …, working from Marseille ». On ne garde donc que ce qui suit le
- * tiret, et le titre entier quand il n'y en a pas.
- */
-function stack(dict: Dict): string {
-  const [, rest] = dict.about.title.split(/\s+—\s+/)
-  return rest ?? dict.about.title
-}
-
-/** « Front-end : React, TypeScript… Back-end : Node.js… », en une phrase. */
-function skillSentence(dict: Dict, separator: string): string {
-  return (
-    SKILL_GROUPS.filter((group) => (dict.skills[group] ?? []).length > 0)
-      .map((group) => `${dict.ui.skillGroups[group]}${separator}${dict.skills[group].join(', ')}`)
-      .join('. ') + '.'
-  )
+/** `https://beyondparisescape.com` → `beyondparisescape.com`, pour un libellé de lien. */
+function host(url: string): string {
+  return url.replace(/^https?:\/\//, '').replace(/\/$/, '')
 }
 
 /* -------------------------------------------------------------------------- */
@@ -237,194 +243,184 @@ function skillSentence(dict: Dict, separator: string): string {
 /**
  * Prestations proposées en freelance.
  *
- * Le seul contenu de ce fichier qui ne sorte pas du dictionnaire : le jeu ne
- * présente pas d'offre de services, mais c'est exactement ce qu'une recherche
- * (« développeur React freelance ») et un moteur génératif cherchent à lire.
- * Les intitulés reprennent ceux du profil Malt pour que les deux pages
- * décrivent la même personne dans les mêmes termes.
+ * Reprises mot pour mot du profil validé, dans son ordre — l'IA et
+ * l'automatisation d'abord, parce que c'est là qu'est la demande. C'est le
+ * profil que publient aussi Malt, Codeur et LinkedIn : les trois profils et le
+ * site décrivent la même personne dans les mêmes termes, ce qui aide un moteur
+ * à les rattacher à une seule entité. Le jeu les montre dans la biographie ;
+ * ici elles deviennent des offres nommées.
  */
 const SERVICES_FR: readonly Service[] = [
   {
-    name: 'Développement d’applications React et Next.js',
+    name: 'Automatisations et IA',
     description:
-      'Conception et réalisation d’interfaces React / Next.js en TypeScript : architecture de composants, gestion d’état, formulaires avancés, rendu côté serveur.',
+      'Assistants IA qui répondent au téléphone, sur WhatsApp ou par chat, traitement de documents par IA, automatisations n8n, connexion entre vos outils (API Claude et OpenAI).',
   },
   {
-    name: 'Intégration d’API et de briques d’IA',
+    name: 'Sites et boutiques en ligne',
     description:
-      'Branchement d’API REST, de back-ends Node.js et de services d’intelligence artificielle dans un produit existant, avec une attention particulière aux états de chargement, aux erreurs et au coût réel des appels.',
+      'Site vitrine, site avec réservation et paiement, boutique Shopify ou WooCommerce, WordPress sur mesure, site bilingue. Référencement et mesure d’audience compris.',
   },
   {
-    name: 'Reprise et fiabilisation d’un front-end existant',
+    name: 'Applications web et mobiles',
     description:
-      'Audit d’une base de code, remise à plat de l’architecture, ajout de tests unitaires et de composants, réduction de la dette technique sans geler les livraisons.',
+      'MVP, SaaS, tableau de bord, back-office, espace client, application installable (PWA). Connexion et rôles, paiements, base de données.',
   },
   {
-    name: 'Back-end et données',
+    name: 'Reprise et maintenance',
     description:
-      'API Node.js, modèles PostgreSQL / Supabase, Firebase Firestore : de la modélisation des données jusqu’à leur affichage dans l’interface.',
-  },
-  {
-    name: 'Performance et qualité web',
-    description:
-      'Mesure et amélioration des Core Web Vitals, mise en place de tests automatisés et de pipelines CI/CD qui vérifient chaque livraison.',
+      'Bugs, évolutions, lenteurs, montée de version, reprise d’un code laissé par un autre prestataire.',
   },
 ]
 
 const SERVICES_EN: readonly Service[] = [
   {
-    name: 'React and Next.js application development',
+    name: 'Automation and AI',
     description:
-      'Designing and building React / Next.js interfaces in TypeScript: component architecture, state management, complex forms, server-side rendering.',
+      'AI assistants that answer the phone, WhatsApp or chat, AI document processing, n8n automations, connecting your tools (Claude and OpenAI APIs).',
   },
   {
-    name: 'API and AI integration',
+    name: 'Websites and online stores',
     description:
-      'Wiring REST APIs, Node.js back-ends and AI services into an existing product, with real attention to loading states, failure paths and the actual cost of each call.',
+      'Showcase sites, sites with online booking and payment, Shopify or WooCommerce stores, custom WordPress, bilingual sites. SEO and analytics included.',
   },
   {
-    name: 'Rescuing and stabilising an existing front-end',
+    name: 'Web and mobile apps',
     description:
-      'Auditing a codebase, reworking its architecture, adding unit and component tests, paying down technical debt without freezing delivery.',
+      'MVPs, SaaS, dashboards, back offices, client portals, installable apps (PWA). Login and roles, payments, databases.',
   },
   {
-    name: 'Back-end and data',
+    name: 'Takeover and maintenance',
     description:
-      'Node.js APIs, PostgreSQL / Supabase models, Firebase Firestore: from data modelling through to what the interface finally shows.',
-  },
-  {
-    name: 'Web performance and quality',
-    description:
-      'Measuring and improving Core Web Vitals, setting up automated tests and CI/CD pipelines that check every release.',
+      'Bugs, new features, slowness, upgrades, code left by another provider.',
   },
 ]
+
+const STACK_FR =
+  'React, Next.js, TypeScript, Node.js, PostgreSQL, Supabase, n8n, API Claude et OpenAI, WordPress, Shopify, Vitest, Playwright'
+const STACK_EN =
+  'React, Next.js, TypeScript, Node.js, PostgreSQL, Supabase, n8n, Claude and OpenAI APIs, WordPress, Shopify, Vitest, Playwright'
+
+/**
+ * Compétences dans l'ordre de mise en avant du profil validé.
+ *
+ * Elles **sont** `knowsAbout`, à elles seules : un moteur lit cette liste comme
+ * ce que la personne fait. Y verser aussi toutes les compétences du jeu et les
+ * technologies de chaque réalisation donnait une centaine d'entrées, où
+ * « Rigueur » et « Robotique » pesaient autant que « Agent IA ».
+ */
+const FOCUS: Record<Locale, readonly string[]> = {
+  fr: ['Automatisation IA', 'Agent IA', 'n8n', 'Création de site internet', 'Application web', 'Application mobile (PWA)', 'WordPress', 'Shopify', 'React', 'Next.js', 'TypeScript', 'Node.js', 'PostgreSQL', 'Supabase', 'Maintenance de site'],
+  en: ['AI automation', 'AI agents', 'n8n', 'Website development', 'Web apps', 'Mobile apps (PWA)', 'WordPress', 'Shopify', 'React', 'Next.js', 'TypeScript', 'Node.js', 'PostgreSQL', 'Supabase', 'Website maintenance'],
+}
 
 /**
  * Questions et réponses en langage naturel.
  *
  * Chaque réponse est une phrase complète et autonome : reprise hors contexte
  * par un moteur génératif, elle reste vraie et attribuable. Les faits viennent
- * du dictionnaire, jamais d'une copie figée ici — une mission ajoutée au
- * portfolio met la FAQ à jour au prochain build.
+ * du dictionnaire ou du profil validé, jamais d'une copie inventée ici — une
+ * réalisation ajoutée au portfolio met la FAQ à jour au prochain build.
  */
 function faqFr(dict: Dict) {
   const { about, contact } = dict
-  const job = currentJob(dict)
 
   return [
     {
       question: `Qui est ${about.name} ?`,
-      answer: `${about.name}, ${about.title}, travaille depuis ${contact.location}. ` + intro(dict),
+      answer:
+        `${about.name} est développeur web et IA freelance à Marseille, dans les Bouches-du-Rhône. ` +
+        `Il crée des automatisations et des assistants IA, des sites, des boutiques en ligne et des ` +
+        `applications web et mobiles, de la maquette à la mise en ligne, avec 7 ans d’expérience, notamment pour la Française ` +
+        `des Jeux et Yooz. Il parle français, anglais et portugais.`,
+    },
+    {
+      question: `Quelles prestations ${about.name} propose-t-il ?`,
+      answer: SERVICES_FR.map((service) => `${service.name} : ${service.description}`).join(' '),
+    },
+    {
+      question: `Quels projets ${about.name} a-t-il réalisés ?`,
+      answer: dict.projects
+        .map((project) => `${project.name} (${project.client}) : ${project.pitch}`)
+        .join(' '),
     },
     {
       question: `Quelles technologies ${about.name} utilise-t-il ?`,
-      answer: skillSentence(dict, ' : '),
+      answer: `${STACK_FR}.`,
     },
     {
-      question: `${about.name} est-il disponible pour une mission freelance ?`,
+      question: `${about.name} est-il disponible pour un projet ?`,
       answer:
-        `Oui. ${about.name} est ouvert aux missions front-end et full-stack, en freelance, ` +
-        `depuis ${contact.location} et à distance. Son profil freelance, avec ses tarifs et ` +
-        `ses recommandations, est publié sur Malt : ${contact.malt}`,
+        `Oui. ${about.name} prend des projets en freelance, sur place à Marseille et dans les ` +
+        `Bouches-du-Rhône, ou à distance partout. Il envoie un devis clair sous 24 h, au forfait, ` +
+        `avant tout démarrage. Ses profils freelance sont sur Malt (${contact.malt}) et Codeur ` +
+        `(${contact.codeur}).`,
     },
     {
       question: `Comment contacter ${about.name} ?`,
       answer:
-        `Par e-mail à ${contact.email}, via son profil Malt (${contact.malt}), ` +
-        `sur LinkedIn (${contact.linkedin}) ou sur GitHub (${contact.github}). ` +
+        `Par e-mail à ${contact.email}, via ses profils Malt (${contact.malt}) et Codeur ` +
+        `(${contact.codeur}), sur LinkedIn (${contact.linkedin}) ou sur GitHub (${contact.github}). ` +
         `Son portfolio est en ligne sur https://${contact.website}.`,
-    },
-    ...(job
-      ? [
-          {
-            question: `Sur quoi ${about.name} travaille-t-il actuellement ?`,
-            answer: `${job.role} chez ${job.company} (${job.period}, ${job.location}). ${flatten(job.description)}`,
-          },
-        ]
-      : []),
-    {
-      question: `Quelles prestations ${about.name} propose-t-il ?`,
-      answer: SERVICES_FR.map((service) => service.name).join(' ; ') + '.',
-    },
-    {
-      question: `Quels projets personnels ${about.name} a-t-il développés ?`,
-      answer: dict.projects
-        .map(
-          (project) =>
-            `${project.name} (${project.tagline}, ${project.period}) : ${project.summary} ` +
-            `Technologies : ${project.tags.join(', ')}.`,
-        )
-        .join(' '),
     },
     {
       question: `Qu’est-ce que le portfolio ${contact.website} ?`,
       answer:
         `Un portfolio interactif : un mini-monde 3D à explorer dans le navigateur, développé ` +
-        `en React, TypeScript et Three.js (React Three Fiber), avec la physique Rapier. Cinq ` +
-        `monuments y ouvrent les cinq sections du portfolio — présentation, compétences, ` +
-        `parcours, projets et contact. La page ${SITE_URL}/profil/ en donne la version texte.`,
+        `en React, TypeScript et Three.js (React Three Fiber), avec la physique Rapier. Des ` +
+        `monuments y ouvrent les sections du portfolio — présentation, compétences, parcours, ` +
+        `projets et contact. La page ${SITE_URL}/profil/ en donne la version texte.`,
     },
   ]
 }
 
 function faqEn(dict: Dict) {
   const { about, contact } = dict
-  const job = currentJob(dict)
 
   return [
     {
       question: `Who is ${about.name}?`,
       answer:
-        `${about.name} is a freelance full-stack web developer based in ${contact.location}, ` +
-        `working with ${stack(dict)}. ` + intro(dict),
+        `${about.name} is a freelance web and AI developer based in Marseille, France. He builds ` +
+        `AI automation and assistants, websites, online stores, and web and mobile apps, from mockup to launch, with 7 years ` +
+        `of experience, including La Française des Jeux and Yooz. He speaks French, English and ` +
+        `Portuguese.`,
+    },
+    {
+      question: `What services does ${about.name} offer?`,
+      answer: SERVICES_EN.map((service) => `${service.name}: ${service.description}`).join(' '),
+    },
+    {
+      question: `What has ${about.name} built?`,
+      answer: dict.projects
+        .map((project) => `${project.name} (${project.client}): ${project.pitch}`)
+        .join(' '),
     },
     {
       question: `Which technologies does ${about.name} work with?`,
-      answer: skillSentence(dict, ': '),
+      answer: `${STACK_EN}.`,
     },
     {
-      question: `Is ${about.name} available for freelance work?`,
+      question: `Is ${about.name} available for a project?`,
       answer:
-        `Yes. ${about.name} takes on front-end and full-stack freelance engagements, from ` +
-        `${contact.location} and remotely. The freelance profile, with rates and client ` +
-        `recommendations, is published on Malt: ${contact.malt}`,
+        `Yes. ${about.name} takes on freelance projects, on site around Marseille or remotely ` +
+        `anywhere, and sends a clear fixed quote within 24 hours, before any work starts. His ` +
+        `freelance profiles are on Malt (${contact.malt}) and Codeur (${contact.codeur}).`,
     },
     {
       question: `How can I contact ${about.name}?`,
       answer:
-        `By email at ${contact.email}, through the Malt profile (${contact.malt}), ` +
-        `on LinkedIn (${contact.linkedin}) or on GitHub (${contact.github}). ` +
-        `The portfolio is online at https://${contact.website}.`,
-    },
-    ...(job
-      ? [
-          {
-            question: `What is ${about.name} working on right now?`,
-            answer: `${job.role} at ${job.company} (${job.period}, ${job.location}). ${flatten(job.description)}`,
-          },
-        ]
-      : []),
-    {
-      question: `What services does ${about.name} offer?`,
-      answer: SERVICES_EN.map((service) => service.name).join('; ') + '.',
-    },
-    {
-      question: `Which personal projects has ${about.name} built?`,
-      answer: dict.projects
-        .map(
-          (project) =>
-            `${project.name} (${project.tagline}, ${project.period}): ${project.summary} ` +
-            `Technologies: ${project.tags.join(', ')}.`,
-        )
-        .join(' '),
+        `By email at ${contact.email}, through his Malt (${contact.malt}) and Codeur ` +
+        `(${contact.codeur}) profiles, on LinkedIn (${contact.linkedin}) or on GitHub ` +
+        `(${contact.github}). The portfolio is online at https://${contact.website}.`,
     },
     {
       question: `What is the ${contact.website} portfolio?`,
       answer:
         `An interactive portfolio: a small 3D world to explore in the browser, built with ` +
-        `React, TypeScript and Three.js (React Three Fiber), with Rapier physics. Five ` +
-        `monuments open the five portfolio sections — about, skills, background, projects ` +
-        `and contact. ${SITE_URL}/en/profile/ is the text version.`,
+        `React, TypeScript and Three.js (React Three Fiber), with Rapier physics. Monuments ` +
+        `open the portfolio sections — about, skills, background, projects and contact. ` +
+        `${SITE_URL}/en/profile/ is the text version.`,
     },
   ]
 }
@@ -432,17 +428,20 @@ function faqEn(dict: Dict) {
 const COPY: Record<Locale, Copy> = {
   fr: {
     path: 'profil/',
+    projectsPath: 'projets/',
     htmlLang: 'fr',
     ogLocale: 'fr_FR',
-    title: 'Léo Bello — Développeur web freelance React, Next.js & TypeScript à Marseille',
+    // Pas le titre de l'accueil : deux pages au même titre se disputent la même
+    // place, et Google n'en garde qu'une.
+    title: 'Léo Bello, développeur web et IA à Marseille — prestations, réalisations, parcours',
     description:
-      'Profil complet de Léo Bello, développeur web full-stack freelance à Marseille : ' +
-      'React, Next.js, TypeScript, Node.js, PostgreSQL, intégration d’API et d’IA. ' +
-      'Prestations, projets personnels, compétences, expérience, formation et contact.',
+      'Léo Bello, développeur web et IA freelance à Marseille : automatisations et assistants IA, ' +
+      'sites et boutiques en ligne, applications web et mobiles, reprise et maintenance. ' +
+      'Réalisations, prestations, expérience et contact.',
     headings: {
       bio: 'À propos',
       services: 'Prestations',
-      projects: 'Projets personnels',
+      projects: 'Réalisations',
       skills: 'Compétences',
       experience: 'Expérience professionnelle',
       education: 'Formation',
@@ -450,6 +449,7 @@ const COPY: Record<Locale, Copy> = {
       faq: 'Questions fréquentes',
     },
     services: SERVICES_FR,
+    stack: STACK_FR,
     lede: {
       prefix: 'Version texte du portfolio.',
       game: 'Explorer le portfolio interactif en 3D',
@@ -457,28 +457,40 @@ const COPY: Record<Locale, Copy> = {
       malt: 'voir le profil Malt',
     },
     labels: {
+      colon: ' : ',
       technologies: 'Technologies',
       email: 'E-mail',
       maltProfile: 'Malt (profil freelance)',
+      codeurProfile: 'Codeur (profil freelance)',
       otherLanguage: 'This page in English',
       textVersion: 'Version texte complète du portfolio',
       noScript: 'Portfolio interactif en 3D — activez JavaScript pour l’explorer en jeu.',
+      client: 'Client',
+      period: 'Période',
+      seeProject: 'Voir la réalisation',
+      otherProjects: 'Autres réalisations',
+      home: 'Accueil',
+      whatItDoes: 'Ce que le projet fait',
+      whatItShows: 'Ce qu’il faut retenir',
+      breadcrumb: 'Fil d’Ariane',
+      byline: 'Réalisation de Léo Bello, développeur web et IA à Marseille.',
     },
     faq: faqFr,
   },
   en: {
     path: 'en/profile/',
+    projectsPath: 'en/projects/',
     htmlLang: 'en',
     ogLocale: 'en_US',
-    title: 'Léo Bello — Freelance React, Next.js & TypeScript developer in Marseille',
+    title: 'Léo Bello — Web & AI developer in Marseille: automation, websites, web and mobile apps',
     description:
-      'Full profile of Léo Bello, freelance full-stack web developer based in Marseille, ' +
-      'France: React, Next.js, TypeScript, Node.js, PostgreSQL, API and AI integration. ' +
-      'Services, personal projects, skills, experience, education and contact.',
+      'Léo Bello, freelance web and AI developer in Marseille, France: AI automation and assistants, ' +
+      'websites and online stores, web and mobile apps, takeover and maintenance. ' +
+      'Work, services, experience and contact.',
     headings: {
       bio: 'About',
       services: 'Services',
-      projects: 'Personal projects',
+      projects: 'Selected work',
       skills: 'Skills',
       experience: 'Professional experience',
       education: 'Education',
@@ -486,6 +498,7 @@ const COPY: Record<Locale, Copy> = {
       faq: 'Frequently asked questions',
     },
     services: SERVICES_EN,
+    stack: STACK_EN,
     lede: {
       prefix: 'Text version of the portfolio.',
       game: 'Explore the interactive 3D portfolio',
@@ -493,12 +506,23 @@ const COPY: Record<Locale, Copy> = {
       malt: 'see the Malt profile',
     },
     labels: {
+      colon: ': ',
       technologies: 'Technologies',
       email: 'Email',
       maltProfile: 'Malt (freelance profile)',
+      codeurProfile: 'Codeur (freelance profile)',
       otherLanguage: 'Cette page en français',
       textVersion: 'Full text version of the portfolio',
       noScript: 'Interactive 3D portfolio — enable JavaScript to explore it as a game.',
+      client: 'Client',
+      period: 'Period',
+      seeProject: 'See the project',
+      otherProjects: 'More work',
+      home: 'Home',
+      whatItDoes: 'What it does',
+      whatItShows: 'The takeaway',
+      breadcrumb: 'Breadcrumb',
+      byline: 'Built by Léo Bello, web and AI developer in Marseille.',
     },
     faq: faqEn,
   },
@@ -512,19 +536,55 @@ export function profilePath(locale: Locale): string {
   return COPY[locale].path
 }
 
+/** `projets/beyondparis-escape/` — sans barre de tête, comme `profilePath`. */
+export function projectPath(locale: Locale, id: string): string {
+  return `${COPY[locale].projectsPath}${id}/`
+}
+
+export function projectUrl(locale: Locale, id: string): string {
+  return `${SITE_URL}/${projectPath(locale, id)}`
+}
+
 function other(locale: Locale): Locale {
   return locale === 'fr' ? 'en' : 'fr'
 }
 
+/**
+ * Les deux langues d'une même page, plus `x-default`.
+ *
+ * Écrit une fois pour les balises `<link>` et une fois pour le sitemap, à partir
+ * de la même fonction d'adresse : une paire qui ne se cite pas dans les deux
+ * sens est ignorée par Google, et deux listes tenues à la main finissent par
+ * diverger.
+ */
+function alternates(url: (locale: Locale) => string): { lang: string; href: string }[] {
+  return [
+    ...LOCALES.map((locale) => ({ lang: COPY[locale].htmlLang, href: url(locale) })),
+    { lang: 'x-default', href: url('fr') },
+  ]
+}
+
 /* -------------------------------------------------------------------------- */
-/* Fragments HTML partagés par le repli et les pages texte                     */
+/* Fragments HTML partagés                                                     */
 /* -------------------------------------------------------------------------- */
 
-function bioHtml(dict: Dict): string {
-  return dict.about.bio
+function paragraphsHtml(text: string): string {
+  return text
     .split('\n\n')
     .map((paragraph) => `<p>${esc(paragraph)}</p>`)
     .join('')
+}
+
+/**
+ * Dimensions annoncées d'une image.
+ *
+ * Elles réservent sa place avant son arrivée, sans quoi le texte saute sous les
+ * yeux du lecteur. Ce sont des rapports, pas des mesures : une maquette est
+ * toujours en 1376 × 730, une capture à peu près en 16:10, et le CSS
+ * (`height: auto`) rend la vraie proportion dès que le fichier est lu.
+ */
+function imageSize(photo: Photo): string {
+  return photo.fit === 'contain' ? 'width="1376" height="730"' : 'width="1600" height="1000"'
 }
 
 function servicesHtml(copy: Copy): string {
@@ -537,33 +597,46 @@ function servicesHtml(copy: Copy): string {
 }
 
 /**
- * Produits personnels.
+ * Réalisations, en version longue (page profil).
  *
- * Le seul endroit du site où une compétence est adossée à une réalisation
- * nommée, datée et chiffrée. C'est ce qu'un moteur — classique ou génératif —
+ * Le seul endroit de la page où une compétence est adossée à une réalisation
+ * nommée, datée et montrée. C'est ce qu'un moteur — classique ou génératif —
  * peut citer sans avoir à croire sur parole une liste de technologies.
  */
-function projectsHtml(dict: Dict, copy: Copy): string {
+function projectsHtml(dict: Dict, copy: Copy, locale: Locale): string {
   return dict.projects
     .map((project) => {
       const tags = project.tags.map((tag) => esc(tag)).join(', ')
-      // La capture est le seul contenu non textuel de la page. Son `alt` porte
-      // le nom et la promesse du produit : c'est ce qu'un lecteur d'écran
-      // annonce, et ce qu'un moteur indexe d'une image.
-      const shot = project.screenshot
-        ? `<p><img src="${esc(project.screenshot)}" alt="${esc(project.name)} — ${esc(project.tagline)}" loading="lazy" decoding="async" /></p>`
+      // La première image est la plus parlante ; les autres sont sur la page
+      // de la réalisation. Son `alt` est la légende écrite : elle dit ce qu'on
+      // regarde, là où le nom du projet ne le dirait pas.
+      const first = project.screenshots[0]
+      const shot = first
+        ? `<p><img src="${esc(first.src)}" alt="${esc(first.caption)}" ${imageSize(first)} loading="lazy" decoding="async" /></p>`
         : ''
       return (
-        `<article><h3>${esc(project.name)} — ${esc(project.tagline)}</h3>` +
+        `<article><h3><a href="/${projectPath(locale, project.id)}">${esc(project.name)}</a> — ${esc(project.tagline)}</h3>` +
         shot +
-        `<p>${esc(dict.ui.portfolio.personalProject)} · ${esc(project.period)}</p>` +
+        `<p>${esc(project.client)} · ${esc(project.period)}</p>` +
         `<p>${esc(project.summary)}</p>` +
         `<p>${esc(project.approach)}</p>` +
         `<p>${esc(project.outcome)}</p>` +
-        `<p>${esc(copy.labels.technologies)} : ${tags}.</p></article>`
+        `<p>${esc(copy.labels.technologies)}${copy.labels.colon}${tags}.</p></article>`
       )
     })
     .join('')
+}
+
+/** Réalisations, en liste courte : nom, client, une phrase, un lien vers la page. */
+function projectListHtml(dict: Dict, locale: Locale): string {
+  const items = dict.projects
+    .map(
+      (project) =>
+        `<li><a href="/${projectPath(locale, project.id)}">${esc(project.name)}</a> — ` +
+        `${esc(project.tagline)} (${esc(project.client)}). ${esc(project.pitch)}</li>`,
+    )
+    .join('')
+  return `<ul>${items}</ul>`
 }
 
 function skillsHtml(dict: Dict): string {
@@ -577,20 +650,26 @@ function experienceHtml(dict: Dict): string {
   return dict.experience
     .map((job) => {
       const tags = job.tags.length ? `<p>${job.tags.map((tag) => esc(tag)).join(', ')}</p>` : ''
-      // Une mission est écrite en blocs séparés par une ligne vide. On les
-      // restitue en paragraphes distincts plutôt qu'en un pavé : c'est ce que
-      // lit un moteur, et c'est la même découpe que dans le panneau du jeu.
-      const story = job.description
-        .split('\n\n')
-        .map((paragraph) => `<p>${esc(paragraph)}</p>`)
-        .join('')
       return (
         `<article><h3>${esc(job.role)} — ${esc(job.company)}</h3>` +
         `<p>${esc(job.period)} · ${esc(job.location)}</p>` +
-        `${story}${tags}</article>`
+        `${paragraphsHtml(job.description)}${tags}</article>`
       )
     })
     .join('')
+}
+
+/** Les missions mises en avant, une ligne chacune : le parcours de l'accueil. */
+function experienceListHtml(dict: Dict): string {
+  const items = dict.experience
+    .filter((job) => job.featured)
+    .map(
+      (job) =>
+        `<li>${esc(job.company)} — ${esc(job.role)} (${esc(job.period)}). ` +
+        `${esc(job.description.split('\n\n')[0])}</li>`,
+    )
+    .join('')
+  return `<ul>${items}</ul>`
 }
 
 function educationHtml(dict: Dict): string {
@@ -609,8 +688,8 @@ function educationHtml(dict: Dict): string {
  *
  * `rel="me"` n'est pas décoratif : il déclare que ces comptes sont la même
  * personne que l'auteur de la page. C'est ce qui permet à un moteur de
- * rattacher le portfolio, le profil Malt, LinkedIn et GitHub à une seule
- * entité au lieu de quatre homonymes.
+ * rattacher le portfolio, Malt, Codeur, LinkedIn et GitHub à une seule entité
+ * au lieu de cinq homonymes.
  */
 function contactHtml(dict: Dict, copy: Copy): string {
   const { contact } = dict
@@ -619,10 +698,11 @@ function contactHtml(dict: Dict, copy: Copy): string {
 
   return (
     '<ul>' +
-    `<li>${esc(copy.labels.email)} : <a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></li>` +
-    `<li>${esc(copy.labels.maltProfile)} : ${external(contact.malt, contact.malt)}</li>` +
-    `<li>LinkedIn : ${external(contact.linkedin, contact.linkedin)}</li>` +
-    `<li>GitHub : ${external(contact.github, contact.github)}</li>` +
+    `<li>${esc(copy.labels.email)}${copy.labels.colon}<a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></li>` +
+    `<li>${esc(copy.labels.maltProfile)}${copy.labels.colon}${external(contact.malt, contact.malt)}</li>` +
+    `<li>${esc(copy.labels.codeurProfile)}${copy.labels.colon}${external(contact.codeur, contact.codeur)}</li>` +
+    `<li>LinkedIn${copy.labels.colon}${external(contact.linkedin, contact.linkedin)}</li>` +
+    `<li>GitHub${copy.labels.colon}${external(contact.github, contact.github)}</li>` +
     '</ul>'
   )
 }
@@ -635,29 +715,35 @@ function faqHtml(dict: Dict, copy: Copy): string {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Repli injecté dans #root                                                    */
+/* Contenu lisible de l'accueil                                                */
 /* -------------------------------------------------------------------------- */
 
-/** Contenu de repli injecté dans `#root` — lu par les robots sans JS, jamais par un humain. */
-export function buildFallback(dict: Dict): string {
+/**
+ * Le contenu texte de l'accueil, posé à côté de `#root`.
+ *
+ * Plus court que la page profil : la présentation, les prestations, la liste
+ * des réalisations avec un lien vers chacune, le parcours en une ligne par
+ * mission, et tous les moyens de contact. Le détail est sur les pages vers
+ * lesquelles il pointe — l'accueil n'a pas à dupliquer leur texte, il doit
+ * permettre de les trouver.
+ */
+export function buildHomeContent(dict: Dict): string {
   const copy = COPY.fr
   const { about } = dict
 
   return (
-    `<div id="seo-fallback">` +
+    `<div id="seo-content">` +
     `<main>` +
-    `<header><h1>${esc(about.name)}</h1><p>${esc(about.title)}</p>` +
-    `<p>${esc(about.location)}</p></header>` +
-    `<section><h2>${esc(copy.headings.bio)}</h2>${bioHtml(dict)}</section>` +
+    `<header><h1>${esc(about.name)} — ${esc(about.title)}</h1>` +
+    `<p>${esc(about.tagline)}</p></header>` +
+    `<section><h2>${esc(copy.headings.bio)}</h2>${paragraphsHtml(about.bio)}</section>` +
     `<section><h2>${esc(copy.headings.services)}</h2>${servicesHtml(copy)}</section>` +
-    `<section><h2>${esc(copy.headings.projects)}</h2>${projectsHtml(dict, copy)}</section>` +
-    `<section><h2>${esc(copy.headings.skills)}</h2>${skillsHtml(dict)}</section>` +
-    `<section><h2>${esc(copy.headings.experience)}</h2>${experienceHtml(dict)}</section>` +
-    `<section><h2>${esc(copy.headings.education)}</h2>${educationHtml(dict)}</section>` +
+    `<section><h2>${esc(copy.headings.projects)}</h2>${projectListHtml(dict, 'fr')}</section>` +
+    `<section><h2>${esc(copy.headings.experience)}</h2>${experienceListHtml(dict)}</section>` +
     `<section><h2>${esc(copy.headings.contact)}</h2>${contactHtml(dict, copy)}</section>` +
     `<p><a href="/${copy.path}">${esc(copy.labels.textVersion)}</a> · ` +
     `<a href="/${COPY.en.path}" hreflang="en">${esc(COPY.en.labels.textVersion)}</a></p>` +
-    `<p><small>${esc(copy.labels.noScript)}</small></p>` +
+    `<p class="seo-content__noscript"><small>${esc(copy.labels.noScript)}</small></p>` +
     `</main></div>`
   )
 }
@@ -667,7 +753,7 @@ export function buildFallback(dict: Dict): string {
 /* -------------------------------------------------------------------------- */
 
 /** Feuille de style des pages texte : sobre, lisible, aucune requête réseau. */
-const PROFILE_STYLE = `
+const PAGE_STYLE = `
   :root { color-scheme: dark; }
   body {
     margin: 0;
@@ -677,33 +763,86 @@ const PROFILE_STYLE = `
     font: 16px/1.65 system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
   main { max-width: 46rem; margin: 0 auto; }
-  h1 { margin: 0 0 .3rem; font-size: clamp(1.6rem, 5vw, 2.1rem); color: #f5dc95; }
+  h1 { margin: 0 0 .3rem; font-size: clamp(1.6rem, 5vw, 2.1rem); line-height: 1.25; color: #f5dc95; }
   h2 { margin: 2.6rem 0 .6rem; font-size: 1.2rem; color: #f5dc95; }
   h3 { margin: 1.4rem 0 .3rem; font-size: 1rem; }
   p, li { margin: .4rem 0; }
   ul { padding-left: 1.2rem; }
   a { color: #7fb8e6; }
   header p { margin: .2rem 0; color: #b9b3a2; }
-  img { width: 100%; height: auto; margin: .8rem 0; border-radius: 10px; border: 1px solid #2a333c; }
+  img { display: block; box-sizing: border-box; width: 100%; height: auto; margin: .8rem 0; border-radius: 10px; border: 1px solid #2a333c; }
+  figure { margin: 1.4rem 0; }
+  figure img { margin: 0; }
+  figcaption { margin-top: .5rem; font-size: .9rem; color: #b9b3a2; }
+  nav.crumbs { margin-bottom: 1.2rem; font-size: .9rem; color: #b9b3a2; }
+  .tags { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; list-style: none; }
+  .tags li { margin: 0; padding: .15rem .6rem; border: 1px solid #2a333c; border-radius: 999px; font-size: .85rem; }
   .lede { margin: 1.6rem 0; padding: 1rem 1.2rem; border-left: 3px solid #f5dc95; background: #161d24; }
   footer { margin-top: 3.5rem; padding-top: 1.2rem; border-top: 1px solid #2a333c; font-size: .9rem; color: #b9b3a2; }
 `
 
+interface Head {
+  locale: Locale
+  title: string
+  description: string
+  url: string
+  /** La même page dans l'autre langue, pour `hreflang`. */
+  twin: (locale: Locale) => string
+  ogType: string
+  image: string
+  imageAlt: string
+  jsonLd: string
+  tracking: string
+}
+
 /**
- * Page texte autonome.
+ * En-tête commun aux pages texte.
  *
- * Elle ne charge aucune police distante et rien qui bloque son affichage :
- * c'est volontaire. La page qui porte le référencement doit s'afficher
+ * Elles ne chargent aucune police distante et rien qui bloque leur affichage :
+ * c'est volontaire. Les pages qui portent le référencement doivent s'afficher
  * instantanément, quelle que soit la connexion, là où le jeu 3D coûte plusieurs
  * mégaoctets.
  *
  * `tracking` est la seule exception, et elle se justifie : ce sont ces pages-ci
  * qui remontent dans les résultats de recherche, donc sans elle le trafic
  * organique — celui qu'on cherche précisément à mesurer — serait le seul à
- * rester invisible. Le script pèse ~2 ko et porte `defer` : il ne retarde pas
- * le rendu. Chaîne vide quand la mesure n'est pas configurée, et toujours en
- * développement — l'appelant tranche, la page n'a pas à connaître la règle.
+ * rester invisible. Le script porte `defer` : il ne retarde pas le rendu. Chaîne
+ * vide quand la mesure n'est pas configurée, et toujours en développement.
  */
+function headHtml(head: Head): string {
+  const copy = COPY[head.locale]
+  const links = alternates(head.twin)
+    .map((link) => `<link rel="alternate" hreflang="${link.lang}" href="${link.href}" />`)
+    .join('\n')
+
+  return (
+    `<!doctype html>\n<html lang="${copy.htmlLang}">\n<head>\n` +
+    `<meta charset="UTF-8" />\n` +
+    `<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n` +
+    `<title>${esc(head.title)}</title>\n` +
+    `<meta name="description" content="${esc(head.description)}" />\n` +
+    `<meta name="author" content="Léo Bello" />\n` +
+    `<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />\n` +
+    `<link rel="canonical" href="${head.url}" />\n` +
+    `${links}\n` +
+    `<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />\n` +
+    `<meta property="og:type" content="${head.ogType}" />\n` +
+    `<meta property="og:site_name" content="Léo Bello — Portfolio" />\n` +
+    `<meta property="og:title" content="${esc(head.title)}" />\n` +
+    `<meta property="og:description" content="${esc(head.description)}" />\n` +
+    `<meta property="og:url" content="${head.url}" />\n` +
+    `<meta property="og:image" content="${head.image}" />\n` +
+    `<meta property="og:image:alt" content="${esc(head.imageAlt)}" />\n` +
+    `<meta property="og:locale" content="${copy.ogLocale}" />\n` +
+    `<meta property="og:locale:alternate" content="${COPY[other(head.locale)].ogLocale}" />\n` +
+    `<meta name="twitter:card" content="summary_large_image" />\n` +
+    `<style>${PAGE_STYLE}</style>\n` +
+    `<script type="application/ld+json">${head.jsonLd}</script>\n` +
+    head.tracking +
+    `</head>\n`
+  )
+}
+
 export function buildProfilePage(
   dict: Dict,
   locale: Locale,
@@ -713,47 +852,30 @@ export function buildProfilePage(
   const copy = COPY[locale]
   const twin = COPY[other(locale)]
   const { about } = dict
-  const url = profileUrl(locale)
-
-  // `hreflang` apparie les deux pages texte, et rien d'autre : l'accueil sert
-  // les deux langues à une seule URL, il n'est la traduction de personne.
-  const alternates =
-    LOCALES.map(
-      (candidate) =>
-        `<link rel="alternate" hreflang="${COPY[candidate].htmlLang}" href="${profileUrl(candidate)}" />`,
-    ).join('\n') + `\n<link rel="alternate" hreflang="x-default" href="${profileUrl('fr')}" />`
 
   return (
-    `<!doctype html>\n<html lang="${copy.htmlLang}">\n<head>\n` +
-    `<meta charset="UTF-8" />\n` +
-    `<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n` +
-    `<title>${esc(copy.title)}</title>\n` +
-    `<meta name="description" content="${esc(copy.description)}" />\n` +
-    `<meta name="author" content="${esc(about.name)}" />\n` +
-    `<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large" />\n` +
-    `<link rel="canonical" href="${url}" />\n` +
-    `${alternates}\n` +
-    `<link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />\n` +
-    `<meta property="og:type" content="profile" />\n` +
-    `<meta property="og:title" content="${esc(copy.title)}" />\n` +
-    `<meta property="og:description" content="${esc(copy.description)}" />\n` +
-    `<meta property="og:url" content="${url}" />\n` +
-    `<meta property="og:image" content="${SITE_URL}/og-image.png" />\n` +
-    `<meta property="og:locale" content="${copy.ogLocale}" />\n` +
-    `<meta name="twitter:card" content="summary_large_image" />\n` +
-    `<style>${PROFILE_STYLE}</style>\n` +
-    `<script type="application/ld+json">${jsonLd}</script>\n` +
-    tracking +
-    `</head>\n<body>\n<main>\n` +
-    `<header><h1>${esc(about.name)}</h1>` +
-    `<p>${esc(about.title)}</p><p>${esc(about.location)}</p></header>` +
+    headHtml({
+      locale,
+      title: copy.title,
+      description: copy.description,
+      url: profileUrl(locale),
+      twin: profileUrl,
+      ogType: 'profile',
+      image: `${SITE_URL}/og-image.png`,
+      imageAlt: `${about.name} — ${about.title}`,
+      jsonLd,
+      tracking,
+    }) +
+    `<body>\n<main>\n` +
+    `<header><h1>${esc(about.name)} — ${esc(about.title)}</h1>` +
+    `<p>${esc(about.tagline)}</p><p>${esc(about.location)}</p></header>` +
     `<p class="lede">${esc(copy.lede.prefix)} ` +
     `<a href="/">${esc(copy.lede.game)}</a>${esc(copy.lede.separator)}` +
     `<a href="${esc(dict.contact.malt)}" rel="me noopener" target="_blank">${esc(copy.lede.malt)}</a>.<br />` +
     `<a href="/${twin.path}" hreflang="${twin.htmlLang}">${esc(copy.labels.otherLanguage)}</a></p>` +
-    `<section><h2>${esc(copy.headings.bio)}</h2>${bioHtml(dict)}</section>` +
+    `<section><h2>${esc(copy.headings.bio)}</h2>${paragraphsHtml(about.bio)}</section>` +
     `<section><h2>${esc(copy.headings.services)}</h2>${servicesHtml(copy)}</section>` +
-    `<section><h2>${esc(copy.headings.projects)}</h2>${projectsHtml(dict, copy)}</section>` +
+    `<section><h2>${esc(copy.headings.projects)}</h2>${projectsHtml(dict, copy, locale)}</section>` +
     `<section><h2>${esc(copy.headings.skills)}</h2>${skillsHtml(dict)}</section>` +
     `<section><h2>${esc(copy.headings.experience)}</h2>${experienceHtml(dict)}</section>` +
     `<section><h2>${esc(copy.headings.education)}</h2>${educationHtml(dict)}</section>` +
@@ -765,9 +887,213 @@ export function buildProfilePage(
   )
 }
 
+/**
+ * Image de partage d'une réalisation.
+ *
+ * Les maquettes d'origine, en PNG et JPEG, plutôt que les WebP du site : tous
+ * les réseaux ne lisent pas le WebP en aperçu de lien, et une réalisation
+ * partagée sans image est une réalisation qu'on ne clique pas. Prospeo et
+ * SignFlow n'ont pas de maquette : ils gardent l'image du site.
+ */
+const SHARE_IMAGES: Record<string, string> = {
+  'beyondparis-escape': '/vitrine/beyondparis-escape.png',
+  'assistant-ia-agence': '/vitrine/assistant-ia-agence.jpg',
+  'studio-agents': '/vitrine/studio-agents.jpg',
+  'lettres-de-famille': '/vitrine/lettres-manuscrites.png',
+  saisoneo: '/vitrine/saisoneo-cockpit.png',
+  'vignerons-du-var': '/vitrine/bleu-tomate.jpg',
+}
+
+export function shareImage(project: Project): string {
+  return absolute(SHARE_IMAGES[project.id] ?? '/og-image.png')
+}
+
+/** Titre de la page d'une réalisation : ce qu'elle est, puis qui l'a faite. */
+function projectTitle(dict: Dict, project: Project): string {
+  return `${project.name} — ${project.tagline} | ${dict.about.name}, développeur web et IA`
+}
+
+function projectTitleEn(dict: Dict, project: Project): string {
+  return `${project.name} — ${project.tagline} | ${dict.about.name}, web & AI developer`
+}
+
+export function projectPageTitle(dict: Dict, locale: Locale, project: Project): string {
+  return locale === 'fr' ? projectTitle(dict, project) : projectTitleEn(dict, project)
+}
+
+/**
+ * La page d'une réalisation.
+ *
+ * Toutes les images, chacune avec sa légende en `figcaption` : c'est le seul
+ * endroit du site où un moteur d'images peut relier une capture à ce qu'elle
+ * montre. Puis le texte, les technologies, le lien vers le site quand il est
+ * public, et les autres réalisations — un visiteur arrivé ici depuis une
+ * recherche doit pouvoir continuer sans repasser par le jeu.
+ */
+export function buildProjectPage(
+  dict: Dict,
+  locale: Locale,
+  project: Project,
+  jsonLd: string,
+  tracking: string,
+): string {
+  const copy = COPY[locale]
+  const twin = COPY[other(locale)]
+  const first = project.screenshots[0]
+  // Sans image de partage à elle, la page prend celle du site : la légende de
+  // sa capture décrirait alors une autre image.
+  const ownImage = project.id in SHARE_IMAGES
+
+  const figures = project.screenshots
+    .map(
+      (shot, index) =>
+        `<figure><img src="${esc(shot.src)}" alt="${esc(shot.caption)}" ${imageSize(shot)}` +
+        // La première image est au-dessus de la ligne de flottaison : la
+        // charger paresseusement retarderait le seul visuel qu'on voit.
+        `${index === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" />` +
+        `<figcaption>${esc(shot.caption)}</figcaption></figure>`,
+    )
+    .join('')
+
+  const website = project.website
+    ? `<p><a href="${esc(project.website)}" rel="noopener" target="_blank">${esc(dict.ui.portfolio.visitSite)}${copy.labels.colon}${esc(host(project.website))}</a></p>`
+    : ''
+
+  const others = dict.projects
+    .filter((candidate) => candidate.id !== project.id)
+    .map(
+      (candidate) =>
+        `<li><a href="/${projectPath(locale, candidate.id)}">${esc(candidate.name)}</a> — ${esc(candidate.pitch)}</li>`,
+    )
+    .join('')
+
+  const tags = project.tags.map((tag) => `<li>${esc(tag)}</li>`).join('')
+
+  return (
+    headHtml({
+      locale,
+      title: projectPageTitle(dict, locale, project),
+      // La phrase de présentation, puis l'attribution : une description coupée
+      // au milieu d'un mot par le moteur ne dit plus qui a fait le travail.
+      description: `${project.pitch} ${copy.labels.byline}`,
+      url: projectUrl(locale, project.id),
+      twin: (candidate) => projectUrl(candidate, project.id),
+      ogType: 'article',
+      image: shareImage(project),
+      imageAlt: ownImage && first ? first.caption : `${dict.about.name} — ${dict.about.title}`,
+      jsonLd,
+      tracking,
+    }) +
+    `<body>\n<main>\n` +
+    `<nav class="crumbs" aria-label="${esc(copy.labels.breadcrumb)}"><a href="/">${esc(dict.about.name)}</a> › ` +
+    `<a href="/${copy.path}">${esc(copy.headings.projects)}</a> › ${esc(project.name)}</nav>` +
+    `<header><h1>${esc(project.name)} — ${esc(project.tagline)}</h1>` +
+    `<p>${esc(copy.labels.client)}${copy.labels.colon}${esc(project.client)} · ${esc(project.period)}</p></header>` +
+    `<p class="lede">${esc(project.pitch)}<br />` +
+    `<a href="/${projectPath(other(locale), project.id)}" hreflang="${twin.htmlLang}">${esc(copy.labels.otherLanguage)}</a></p>` +
+    figures +
+    `<p>${esc(project.summary)}</p>` +
+    `<h2>${esc(copy.labels.whatItDoes)}</h2><p>${esc(project.approach)}</p>` +
+    `<h2>${esc(copy.labels.whatItShows)}</h2><p>${esc(project.outcome)}</p>` +
+    `<h2>${esc(copy.labels.technologies)}</h2><ul class="tags">${tags}</ul>` +
+    website +
+    `<section><h2>${esc(copy.labels.otherProjects)}</h2><ul>${others}</ul></section>` +
+    `<section><h2>${esc(copy.headings.contact)}</h2>${contactHtml(dict, copy)}</section>` +
+    `<footer><p><a href="/">${esc(copy.lede.game)}</a> · ` +
+    `<a href="/${copy.path}">${esc(copy.labels.textVersion)}</a></p></footer>` +
+    `</main>\n</body>\n</html>\n`
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* Sitemap                                                                     */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Le sitemap, dérivé des mêmes données que les pages.
+ *
+ * Il était écrit à la main dans `public/` : avec une page par réalisation et
+ * par langue, une liste tenue à la main aurait oublié la prochaine réalisation
+ * ajoutée. Chaque page bilingue y figure sous ses deux adresses, et chacune
+ * cite les deux — Google ignore une paire qui ne se cite pas dans les deux sens.
+ */
+export function buildSitemap(dict: Dict): string {
+  const entry = (
+    loc: string,
+    priority: string,
+    pair?: (locale: Locale) => string,
+  ): string =>
+    `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${CONTENT_UPDATED}</lastmod>\n` +
+    `    <changefreq>monthly</changefreq>\n    <priority>${priority}</priority>\n` +
+    (pair
+      ? alternates(pair)
+          .map(
+            (link) =>
+              `    <xhtml:link rel="alternate" hreflang="${link.lang}" href="${link.href}" />\n`,
+          )
+          .join('')
+      : '') +
+    `  </url>\n`
+
+  const pages = [
+    entry(`${SITE_URL}/`, '1.0'),
+    entry(profileUrl('fr'), '0.9', profileUrl),
+    entry(profileUrl('en'), '0.8', profileUrl),
+    ...dict.projects.flatMap((project) => {
+      const pair = (locale: Locale) => projectUrl(locale, project.id)
+      return [entry(pair('fr'), '0.8', pair), entry(pair('en'), '0.7', pair)]
+    }),
+  ]
+
+  return (
+    `<?xml version="1.0" encoding="UTF-8"?>\n` +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" ` +
+    `xmlns:xhtml="http://www.w3.org/1999/xhtml">\n` +
+    pages.join('') +
+    `</urlset>\n`
+  )
+}
+
 /* -------------------------------------------------------------------------- */
 /* llms.txt                                                                    */
 /* -------------------------------------------------------------------------- */
+
+function llmsHeader(dict: Dict): string[] {
+  const { about, contact } = dict
+  return [
+    `# ${about.name} — ${about.title}`,
+    '',
+    `> ${about.tagline} Based in ${contact.location}: on site around Marseille ` +
+      `(Bouches-du-Rhône) or remote anywhere. Fluent in French, English and Portuguese.`,
+    '',
+    `Last updated: ${CONTENT_UPDATED}.`,
+  ]
+}
+
+function llmsProfiles(dict: Dict): string[] {
+  const { contact } = dict
+  return [
+    '## Profiles elsewhere',
+    '',
+    `- [Malt freelance profile](${contact.malt}): rates, availability and client recommendations.`,
+    `- [Codeur freelance profile](${contact.codeur}): projects delivered and client reviews.`,
+    `- [LinkedIn](${contact.linkedin})`,
+    `- [GitHub](${contact.github})`,
+  ]
+}
+
+function llmsContact(dict: Dict): string[] {
+  const { contact } = dict
+  return [
+    '## Contact',
+    '',
+    `- Email: ${contact.email}`,
+    `- Malt: ${contact.malt}`,
+    `- Codeur: ${contact.codeur}`,
+    `- Based in ${contact.location}, on site around Marseille or remote anywhere.`,
+    '- A clear fixed quote within 24 hours, before any work starts.',
+  ]
+}
 
 /**
  * Résumé Markdown à la racine, pour les moteurs génératifs.
@@ -775,63 +1101,103 @@ export function buildProfilePage(
  * Même idée que `robots.txt`, mais à l'endroit : plutôt que d'interdire des
  * chemins, on offre une lecture courte et sans ambiguïté du site, dans un
  * format qu'un modèle ingère sans avoir à démêler du HTML. Rédigé en anglais,
- * la langue dans laquelle ces moteurs raisonnent, avec les deux pages texte en
- * tête pour qu'un modèle aille y chercher le détail.
+ * la langue dans laquelle ces moteurs raisonnent ; chaque réalisation y tient
+ * en une phrase factuelle, avec le lien vers sa page pour le détail.
  */
 export function buildLlmsTxt(dicts: Dicts): string {
   const dict = dicts.en
-  const { about, contact } = dict
-  const job = currentJob(dict)
 
   return [
-    `# ${about.name} — freelance full-stack web developer (${stack(dict)})`,
+    ...llmsHeader(dict),
     '',
-    `> Freelance full-stack web developer based in ${contact.location}, available for ` +
-      `front-end and full-stack engagements, on site and remotely. ${intro(dict)}`,
+    '## Pages',
     '',
-    `Last updated: ${CONTENT_UPDATED}.`,
-    '',
-    '## Profile pages',
-    '',
-    `- [Profile (English)](${profileUrl('en')}): full text profile — services, projects, skills, experience, contact.`,
+    `- [Profile (English)](${profileUrl('en')}): full text profile — services, work, skills, experience, contact.`,
     `- [Profil (français)](${profileUrl('fr')}): the same profile in French.`,
+    `- [Full details for language models](${SITE_URL}/llms-full.txt): every project described in full.`,
     `- [Interactive portfolio](${SITE_URL}/): the portfolio as an explorable 3D world (needs JavaScript and WebGL).`,
-    '',
-    '## Profiles elsewhere',
-    '',
-    `- [Malt freelance profile](${contact.malt}): rates, availability and client recommendations.`,
-    `- [LinkedIn](${contact.linkedin})`,
-    `- [GitHub](${contact.github})`,
     '',
     '## Services',
     '',
     ...SERVICES_EN.map((service) => `- **${service.name}**: ${service.description}`),
     '',
-    '## Personal projects',
+    '## Selected work',
     '',
     ...dict.projects.map(
       (project) =>
-        `- **${project.name}** — ${project.tagline} (${project.period}). ${project.summary} ` +
-        `${project.outcome} Built with: ${project.tags.join(', ')}.`,
+        `- [${project.name}](${projectUrl('en', project.id)}) — ${project.tagline} ` +
+        `(${project.client}, ${project.period}). ${project.pitch}`,
     ),
     '',
-    '## Skills',
+    '## Experience',
     '',
-    ...SKILL_GROUPS.map(
-      (group) => `- **${dict.ui.skillGroups[group]}**: ${dict.skills[group].join(', ')}`,
-    ),
+    ...dict.experience
+      .filter((entry) => entry.featured)
+      .map((entry) => `- ${entry.company} — ${entry.role} (${entry.period}). ${entry.description.split('\n\n')[0]}`),
     '',
-    '## Current engagement',
+    '## Stack',
     '',
-    job
-      ? `- ${job.role} at ${job.company} (${job.period}, ${job.location}). ${flatten(job.description)}`
-      : '- Available for new engagements.',
+    `${STACK_EN}.`,
     '',
-    '## Contact',
+    '## Availability',
     '',
-    `- Email: ${contact.email}`,
-    `- Malt: ${contact.malt}`,
-    `- Based in ${contact.location}, works remotely.`,
+    '- Available for new freelance projects.',
+    '',
+    ...llmsProfiles(dict),
+    '',
+    ...llmsContact(dict),
+    '',
+  ].join('\n')
+}
+
+/**
+ * Version longue de `llms.txt`.
+ *
+ * `llms.txt` est un sommaire : une phrase par réalisation. Un moteur qui veut
+ * répondre précisément — « qui a fait un site de réservation pour des
+ * excursions depuis Paris ? » — a besoin du texte entier, et le trouver ici
+ * lui évite d'aller démêler huit pages HTML.
+ */
+export function buildLlmsFullTxt(dicts: Dicts): string {
+  const dict = dicts.en
+
+  return [
+    ...llmsHeader(dict),
+    '',
+    '## About',
+    '',
+    ...dict.about.bio.split('\n\n').flatMap((paragraph) => [paragraph, '']),
+    '## Selected work',
+    '',
+    ...dict.projects.flatMap((project) => [
+      `### ${project.name} — ${project.tagline}`,
+      '',
+      `Client: ${project.client}. Period: ${project.period}. Page: ${projectUrl('en', project.id)}` +
+        (project.website ? `. Live site: ${project.website}` : '') +
+        '.',
+      '',
+      project.summary,
+      '',
+      project.approach,
+      '',
+      project.outcome,
+      '',
+      `Built with: ${project.tags.join(', ')}.`,
+      '',
+    ]),
+    '## Experience',
+    '',
+    ...dict.experience.flatMap((entry) => [
+      `### ${entry.company} — ${entry.role}`,
+      '',
+      `${entry.period}, ${entry.location}.`,
+      '',
+      flatten(entry.description),
+      '',
+    ]),
+    ...llmsProfiles(dict),
+    '',
+    ...llmsContact(dict),
     '',
   ].join('\n')
 }
@@ -840,21 +1206,42 @@ export function buildLlmsTxt(dicts: Dicts): string {
 /* Données structurées schema.org                                              */
 /* -------------------------------------------------------------------------- */
 
+const PERSON_ID = `${SITE_URL}/#person`
+const BUSINESS_ID = `${SITE_URL}/#business`
+
+/**
+ * Comptes de la même personne, déclarés par `sameAs`.
+ *
+ * C'est ce qui rattache Malt, Codeur, LinkedIn et GitHub au portfolio dans
+ * l'index d'un moteur : sans cette arête, un modèle qui lit le profil Codeur ne
+ * sait pas que c'est l'auteur de ce site.
+ */
+function sameAs(dict: Dict): string[] {
+  const { contact } = dict
+  return [contact.linkedin, contact.codeur, contact.malt, contact.github]
+}
+
+/** Zone d'intervention : sur place à Marseille et dans le département, à distance partout. */
+const AREA_SERVED = [
+  { '@type': 'City', name: 'Marseille' },
+  { '@type': 'AdministrativeArea', name: 'Bouches-du-Rhône' },
+  { '@type': 'Country', name: 'France' },
+]
+
 /** Identité : un seul nœud `Person`, référencé par `@id` partout ailleurs. */
 function personNode(dict: Dict, locale: Locale) {
   const { about, contact } = dict
-  const job = currentJob(dict)
 
   return {
     '@type': 'Person',
-    '@id': `${SITE_URL}/#person`,
+    '@id': PERSON_ID,
     name: about.name,
     givenName: 'Léo',
     familyName: 'Bello',
     jobTitle: about.title,
     description: intro(dict),
     url: SITE_URL,
-    // La page texte est la référence canonique de l'entité : c'est elle qu'un
+    // La page profil est la référence canonique de l'entité : c'est elle qu'un
     // robot peut lire en entier, pas la scène WebGL.
     mainEntityOfPage: { '@id': `${profileUrl(locale)}#profilepage` },
     image: `${SITE_URL}/og-image.png`,
@@ -865,25 +1252,59 @@ function personNode(dict: Dict, locale: Locale) {
       addressRegion: 'Provence-Alpes-Côte d’Azur',
       addressCountry: 'FR',
     },
-    // Déclare que ces comptes sont la même personne : c'est ce qui rattache le
-    // profil Malt au portfolio dans l'index d'un moteur.
-    sameAs: [contact.linkedin, contact.github, contact.malt],
-    knowsAbout: knowsAbout(dict),
-    knowsLanguage: [...LOCALES],
+    sameAs: sameAs(dict),
+    knowsAbout: [...FOCUS[locale]],
+    knowsLanguage: ['fr', 'en', 'pt'],
     alumniOf: dict.education.map((entry) => ({
       '@type': 'EducationalOrganization',
       name: entry.school,
     })),
     hasOccupation: {
       '@type': 'Occupation',
-      name: 'Développeur web full-stack',
+      name: locale === 'fr' ? 'Développeur web et IA' : 'Web & AI developer',
       // Code O*NET « Web Developers », celui que Google attend ici.
       occupationalCategory: '15-1254.00',
-      skills: knowsAbout(dict).join(', '),
+      skills: COPY[locale].stack,
       occupationLocation: { '@type': 'City', name: 'Marseille' },
     },
-    ...(job ? { worksFor: { '@type': 'Organization', name: job.company } } : {}),
-    makesOffer: { '@id': `${SITE_URL}/#services` },
+    // Son activité freelance, et non la mission la plus récente : annoncer un
+    // client comme employeur ferait passer Léo pour indisponible.
+    worksFor: { '@id': BUSINESS_ID },
+    hasOfferCatalog: { '@id': `${SITE_URL}/#offers` },
+  }
+}
+
+/**
+ * L'activité freelance, en tant qu'entreprise locale.
+ *
+ * `ProfessionalService` est un sous-type de `LocalBusiness` : c'est le nœud que
+ * lit une recherche « développeur web Marseille », là où `Person` répond à une
+ * recherche sur un nom. Pas d'adresse postale complète — Léo travaille depuis
+ * chez lui et chez ses clients, il n'a pas de local à afficher — donc la ville
+ * seule, et la zone servie pour dire jusqu'où il se déplace.
+ */
+function businessNode(dict: Dict) {
+  const { about, contact } = dict
+  return {
+    '@type': 'ProfessionalService',
+    '@id': BUSINESS_ID,
+    name: `${about.name} — ${about.title}`,
+    description: intro(dict),
+    url: SITE_URL,
+    image: `${SITE_URL}/og-image.png`,
+    email: contact.email,
+    founder: { '@id': PERSON_ID },
+    employee: { '@id': PERSON_ID },
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Marseille',
+      addressRegion: 'Provence-Alpes-Côte d’Azur',
+      addressCountry: 'FR',
+    },
+    areaServed: AREA_SERVED,
+    knowsLanguage: ['fr', 'en', 'pt'],
+    sameAs: [contact.malt, contact.codeur],
+    hasOfferCatalog: { '@id': `${SITE_URL}/#offers` },
   }
 }
 
@@ -892,53 +1313,74 @@ function projectId(project: Project): string {
 }
 
 /**
- * Un nœud par produit personnel.
+ * Un nœud par réalisation.
  *
- * `WebApplication` plutôt que `CreativeWork` : ce sont des applications web, et
- * le type précis est ce qui permet à un moteur de répondre « il a construit une
- * plateforme de prospection » plutôt que « il a publié quelque chose ».
- * `author` pointe vers la même personne que tout le reste du graphe — c'est
- * cette arête qui attribue le travail.
+ * `WebSite` pour une réalisation publique, à son adresse ; `CreativeWork` pour
+ * une application privée ou un produit. Pas `WebApplication` : Google y attend
+ * un prix et des avis, et signale chaque fiche qui n'en a pas comme une erreur
+ * dans la Search Console. `creator` pointe vers la même personne que tout le
+ * reste du graphe — c'est cette arête qui attribue le travail.
  */
-function projectNodes(dict: Dict, locale: Locale) {
-  return dict.projects.map((project) => ({
-    '@type': 'WebApplication',
+function projectNode(project: Project, locale: Locale) {
+  return {
+    '@type': project.website ? 'WebSite' : 'CreativeWork',
     '@id': projectId(project),
     name: project.name,
     disambiguatingDescription: project.tagline,
+    abstract: project.pitch,
     description: `${project.summary} ${project.approach}`,
-    abstract: project.outcome,
-    applicationCategory: 'BusinessApplication',
-    operatingSystem: 'Web',
-    dateCreated: project.period,
+    ...(project.website ? { url: project.website } : {}),
+    mainEntityOfPage: projectUrl(locale, project.id),
+    image: project.screenshots.map((shot) => ({
+      '@type': 'ImageObject',
+      contentUrl: absolute(shot.src),
+      caption: shot.caption,
+    })),
     inLanguage: COPY[locale].htmlLang,
     keywords: project.tags.join(', '),
-    author: { '@id': `${SITE_URL}/#person` },
-    creator: { '@id': `${SITE_URL}/#person` },
-    isPartOf: { '@id': `${SITE_URL}/#website` },
-  }))
+    creator: { '@id': PERSON_ID },
+    author: { '@id': PERSON_ID },
+  }
 }
 
-/** Offre de services : le nœud que vise une recherche « développeur React freelance ». */
+/** La liste des réalisations, dans l'ordre où le site les met en avant. */
+function projectListNode(dict: Dict, locale: Locale) {
+  return {
+    '@type': 'ItemList',
+    '@id': `${SITE_URL}/#work-${locale}`,
+    name: COPY[locale].headings.projects,
+    itemListElement: dict.projects.map((project, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      url: projectUrl(locale, project.id),
+      item: { '@id': projectId(project) },
+    })),
+  }
+}
+
+/** Offre de services : le nœud que vise une recherche « automatisation IA Marseille » ou « création de site Marseille ». */
 function serviceNode(dict: Dict, locale: Locale) {
   return {
     '@type': 'Service',
     '@id': `${SITE_URL}/#services`,
-    name: 'Développement web freelance — React, Next.js, TypeScript',
-    serviceType: 'Développement d’applications web',
-    provider: { '@id': `${SITE_URL}/#person` },
-    areaServed: [
-      { '@type': 'City', name: 'Marseille' },
-      { '@type': 'Country', name: 'France' },
+    name:
+      locale === 'fr'
+        ? 'Développement web et IA : automatisations, sites, applications web et mobiles'
+        : 'Web & AI development: automation, websites, web and mobile apps',
+    serviceType:
+      locale === 'fr'
+        ? 'Automatisations IA, création de sites et d’applications web et mobiles'
+        : 'AI automation, website and web and mobile app development',
+    provider: { '@id': BUSINESS_ID },
+    areaServed: AREA_SERVED,
+    availableChannel: [
+      { '@type': 'ServiceChannel', name: 'Malt', serviceUrl: dict.contact.malt },
+      { '@type': 'ServiceChannel', name: 'Codeur', serviceUrl: dict.contact.codeur },
     ],
-    availableChannel: {
-      '@type': 'ServiceChannel',
-      name: 'Profil Malt',
-      serviceUrl: dict.contact.malt,
-    },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'Prestations',
+      '@id': `${SITE_URL}/#offers`,
+      name: COPY[locale].headings.services,
       itemListElement: COPY[locale].services.map((service) => ({
         '@type': 'Offer',
         itemOffered: {
@@ -958,27 +1400,35 @@ function websiteNode(dict: Dict) {
     name: `${dict.about.name} — Portfolio`,
     url: SITE_URL,
     inLanguage: [...LOCALES],
-    author: { '@id': `${SITE_URL}/#person` },
-    publisher: { '@id': `${SITE_URL}/#person` },
+    author: { '@id': PERSON_ID },
+    publisher: { '@id': PERSON_ID },
   }
 }
 
+/** Identité partagée par toutes les pages : la personne, l'activité, l'offre, le site. */
+function identityNodes(dict: Dict, locale: Locale) {
+  return [personNode(dict, locale), businessNode(dict), serviceNode(dict, locale), websiteNode(dict)]
+}
+
+function graph(nodes: unknown[]): string {
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': nodes })
+}
+
 /**
- * Données structurées de la page demandée.
+ * Données structurées de l'accueil et des pages profil.
  *
- * Toutes les pages partagent l'identité (`Person`, `Service`, `WebSite`, les
- * projets) et ne diffèrent que par le nœud de page. La FAQ n'est déclarée que
- * sur les pages texte, où les questions sont réellement affichées : annoncer
- * une FAQ absente de la page est une raison de sanction, pas un raccourci.
+ * Toutes partagent l'identité et la liste des réalisations, et ne diffèrent
+ * que par le nœud de page. La FAQ n'est déclarée que sur les pages profil, où
+ * les questions sont réellement affichées : annoncer une FAQ absente de la page
+ * est une raison de sanction, pas un raccourci.
  */
 export function buildJsonLd(dict: Dict, page: 'home' | Locale): string {
   const locale: Locale = page === 'home' ? 'fr' : page
   const copy = COPY[locale]
   const shared = [
-    personNode(dict, locale),
-    serviceNode(dict, locale),
-    websiteNode(dict),
-    ...projectNodes(dict, locale),
+    ...identityNodes(dict, locale),
+    projectListNode(dict, locale),
+    ...dict.projects.map((project) => projectNode(project, locale)),
   ]
 
   const pageNodes =
@@ -988,11 +1438,13 @@ export function buildJsonLd(dict: Dict, page: 'home' | Locale): string {
             '@type': 'WebPage',
             '@id': `${SITE_URL}/#webpage`,
             url: `${SITE_URL}/`,
-            name: `${dict.about.name} — Portfolio`,
+            name: `${dict.about.name} — ${dict.about.title}`,
             description: intro(dict),
             inLanguage: 'fr',
             isPartOf: { '@id': `${SITE_URL}/#website` },
-            about: { '@id': `${SITE_URL}/#person` },
+            about: { '@id': PERSON_ID },
+            mainEntity: { '@id': BUSINESS_ID },
+            hasPart: { '@id': `${SITE_URL}/#work-fr` },
             primaryImageOfPage: `${SITE_URL}/og-image.png`,
             dateModified: CONTENT_UPDATED,
           },
@@ -1006,7 +1458,7 @@ export function buildJsonLd(dict: Dict, page: 'home' | Locale): string {
             description: copy.description,
             inLanguage: copy.htmlLang,
             isPartOf: { '@id': `${SITE_URL}/#website` },
-            mainEntity: { '@id': `${SITE_URL}/#person` },
+            mainEntity: { '@id': PERSON_ID },
             hasPart: dict.projects.map((project) => ({ '@id': projectId(project) })),
             // Google lit explicitement ces deux dates sur une ProfilePage.
             dateCreated: '2026-08-27',
@@ -1025,5 +1477,42 @@ export function buildJsonLd(dict: Dict, page: 'home' | Locale): string {
           },
         ]
 
-  return JSON.stringify({ '@context': 'https://schema.org', '@graph': [...pageNodes, ...shared] })
+  return graph([...pageNodes, ...shared])
+}
+
+/**
+ * Données structurées de la page d'une réalisation : la page, l'œuvre, le fil
+ * d'Ariane, et l'identité de l'auteur pour que l'attribution tienne même si un
+ * robot n'a lu que cette page-là.
+ */
+export function buildProjectJsonLd(dict: Dict, locale: Locale, project: Project): string {
+  const copy = COPY[locale]
+  const url = projectUrl(locale, project.id)
+
+  return graph([
+    {
+      '@type': 'WebPage',
+      '@id': `${url}#webpage`,
+      url,
+      name: projectPageTitle(dict, locale, project),
+      description: project.pitch,
+      inLanguage: copy.htmlLang,
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      mainEntity: { '@id': projectId(project) },
+      breadcrumb: { '@id': `${url}#breadcrumb` },
+      primaryImageOfPage: project.screenshots[0] ? absolute(project.screenshots[0].src) : undefined,
+      dateModified: CONTENT_UPDATED,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${url}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: dict.about.name, item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: copy.headings.projects, item: profileUrl(locale) },
+        { '@type': 'ListItem', position: 3, name: project.name, item: url },
+      ],
+    },
+    projectNode(project, locale),
+    ...identityNodes(dict, locale),
+  ])
 }
