@@ -51,7 +51,9 @@ export function SlideFigure({
   }
 
   const photo = photos[current]
-  const whole = photo.fit === 'contain'
+  // Décidé pour toute la diapositive et non photo par photo : un cadre qui
+  // changerait de rapport au milieu d'un carrousel ferait sauter le panneau.
+  const wide = photos.some((one) => one.fit === 'contain')
   // Une seule photo : ni chevrons ni pellicule. Des contrôles de navigation
   // devant un contenu unique ne font que poser la question de ce qu'ils sont
   // censés faire — la même règle qu'au pied du panneau.
@@ -59,7 +61,7 @@ export function SlideFigure({
   const go = (step: number) => onSelect((current + step + photos.length) % photos.length)
 
   return (
-    <div className="portfolio__figure">
+    <div className={wide ? 'portfolio__figure portfolio__figure--wide' : 'portfolio__figure'}>
       <div className="portfolio__frame">
         {/*
           Toute la capture est la cible d'agrandissement. Viser une icône de
@@ -73,25 +75,8 @@ export function SlideFigure({
           aria-label={dict.ui.portfolio.photoOpen}
           onClick={onOpen}
         >
-          {/*
-            Une image montrée en entier laisse des bandes dans le cadre 4:3. Les
-            remplir d'un aplat sombre détacherait une maquette au fond crème
-            comme une diapositive mal cadrée ; les remplir de la même image,
-            floutée et agrandie, prolonge son propre fond. Même fichier, donc
-            aucun octet de plus : le navigateur ne le télécharge qu'une fois.
-          */}
-          {whole && (
-            <img
-              className="portfolio__shot-backdrop"
-              src={photo.src}
-              alt=""
-              aria-hidden="true"
-              loading="lazy"
-              decoding="async"
-            />
-          )}
           <img
-            className={whole ? 'portfolio__shot portfolio__shot--whole' : 'portfolio__shot'}
+            className="portfolio__shot"
             src={photo.src}
             alt={photo.caption}
             loading="lazy"

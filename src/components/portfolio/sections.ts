@@ -1,5 +1,6 @@
 import type { PortfolioSection } from '../../config/landmarks'
 import { format, type Dictionary } from '../../i18n'
+import { nonBreaking } from '../../i18n/typography'
 import type { MotifId } from './illustration/motifs'
 
 /**
@@ -39,7 +40,8 @@ export interface PortfolioPhoto {
    * Le cadre impose un 4:3 recadré par le haut, ce qui convient à une capture
    * d'écran — son en-tête suffit à la reconnaître. Une maquette ordinateur et
    * téléphone, elle, est une composition : recadrée, elle perd le téléphone
-   * posé à droite, et un visuel chiffré perd ses chiffres. Le choix est écrit
+   * posé à droite, et un visuel chiffré perd ses chiffres. Le cadre de la
+   * diapositive prend donc leur rapport, 1376 × 730. Le choix est écrit
    * dans le contenu plutôt que deviné d'après le rapport de l'image, parce que
    * ce rapport n'est connu qu'au chargement : le cadre changerait de mode sous
    * les yeux du visiteur.
@@ -87,19 +89,28 @@ export interface PortfolioSlide {
  * Ordre d'affichage des familles de compétences.
  *
  * Écrit à la main plutôt que dérivé de `Object.keys` : l'ordre d'un objet JSON
- * n'est pas un contrat, et on veut le front-end en premier — c'est le sujet du
- * poste visé, pas une catégorie parmi six.
+ * n'est pas un contrat, et on veut l'IA en premier — c'est ce que cherchent les
+ * clients, et l'ordre du profil publié partout ailleurs.
  */
 const SKILL_GROUPS = [
+  'data_ml',
   'frontend',
   'backend',
   'cloud_devops',
-  'data_ml',
   'tools_methods',
   'soft_skills',
 ] as const
 
 export function buildSlides(section: PortfolioSection, dict: Dictionary): PortfolioSlide[] {
+  return rawSlides(section, dict).map((slide) => ({
+    ...slide,
+    meta: slide.meta && nonBreaking(slide.meta),
+    paragraphs: slide.paragraphs?.map(nonBreaking),
+    photos: slide.photos?.map((photo) => ({ ...photo, caption: nonBreaking(photo.caption) })),
+  }))
+}
+
+function rawSlides(section: PortfolioSection, dict: Dictionary): PortfolioSlide[] {
   switch (section) {
     case 'projects': {
       // Les réalisations ouvrent la section, devant les missions en équipe,

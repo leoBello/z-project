@@ -219,12 +219,12 @@
       "frontend": "Front-end",
       "backend": "Back-end",
       "cloud_devops": "Cloud and DevOps",
-      "data_ml": "Data and AI",
+      "data_ml": "AI and data",
       "tools_methods": "Tools and methods",
       "soft_skills": "Soft skills"
     },
     "skillSummaries": {
-      "frontend": "I build React, Next.js, and TypeScript interfaces meant to last: reusable component boundaries, deliberate state management — Redux Toolkit when the data calls for it — complex forms, responsive layouts, and rendering kept under control performance-wise. I cover them with unit tests using Jest, Vitest, and React Testing Library, testing behaviour rather than implementation: on a high-volume sales tracking application, more than 80% coverage sustained over two years. I have also shipped Angular applications to production, and I do the Figma mockups myself when a project has no designer.",
+      "frontend": "I build React, Next.js, and TypeScript interfaces meant to last: reusable component boundaries, deliberate state management — Redux Toolkit when the data calls for it — complex forms, responsive layouts, and rendering kept under control performance-wise. I cover them with unit tests using Jest, Vitest, and React Testing Library, testing behaviour rather than implementation: on a high-volume sales tracking application, more than 80% coverage sustained over time. I have also shipped Angular applications to production, and I do the Figma mockups myself when a project has no designer.",
       "backend": "I design and expose REST APIs with Node.js and Next.js, over a PostgreSQL or Supabase data model thought through up front rather than inherited by accident: schema, constraints, multi-tenant isolation through RLS. Around it come authentication and roles — OAuth 2.0, SSO, token lifecycle — payments, asynchronous background processing, event-driven microservice architectures when the load calls for them, and third-party integrations, SharePoint and Yousign included. I can also pick up an existing back-end, Java EE included, and move it forward without destabilising what already runs.",
       "cloud_devops": "I deploy and operate what I build: Vercel, Firebase, and Google Cloud, with CI/CD pipelines that replay the test suite before every release. I favour small, frequent releases that are easy to verify and to roll back over large, ceremonial deployments — and I watch the KPIs afterwards, because a shipped feature is not yet a feature that serves anyone.",
       "data_ml": "I integrate language models where they hold up their end of the bargain: assistants and search over business data, content generation constrained by a strict schema and therefore verifiable, agents that call real tools through the MCP protocol. The technical problem is always the same — framing a non-deterministic output so it becomes usable data, with a human review wherever a mistake is expensive. Coming from research at the Grenoble Computer Science Laboratory, where I trained convolutional neural networks with PyTorch and integrated the resulting model into a Pepper robot, I kept the ability to read a paper, understand a model, and honestly assess what an AI component does — or does not — bring to a product.",
@@ -753,8 +753,8 @@
     "frontend": ["React", "Next.js", "TypeScript", "JavaScript", "Redux Toolkit", "Tailwind CSS", "Angular", "Component Architecture", "React Testing Library", "Jest", "Vitest"],
     "backend": ["Node.js", "REST API", "PostgreSQL", "Supabase", "Firebase Firestore", "Java EE", "Data Modelling", "Authentication and Roles", "Google Cloud Functions"],
     "cloud_devops": ["Vercel", "Firebase", "Google Cloud", "Cloud Computing", "CI/CD", "GitHub Actions", "GitLab CI", "pnpm Monorepo"],
-    "data_ml": ["LLM API Integration", "OpenAI", "Claude", "Tool-Calling Agents", "MCP", "Machine Learning", "Deep Learning", "PyTorch", "Neural Networks", "Robotics"],
-    "tools_methods": ["Git", "TDD", "Code Review", "Playwright", "Agile / SAFe", "Estimation", "Technical Documentation", "SEO", "AI-Assisted Development", "WordPress", "Google Apps Script", "Google Analytics"],
+    "data_ml": ["AI automation", "n8n", "LLM API Integration", "OpenAI", "Claude", "Tool-Calling Agents", "MCP", "Machine Learning", "Deep Learning", "PyTorch", "Neural Networks", "Robotics"],
+    "tools_methods": ["Git", "TDD", "Code Review", "Playwright", "Agile / SAFe", "Estimation", "Technical Documentation", "SEO", "AI-Assisted Development", "WordPress", "Shopify", "Google Apps Script", "Google Analytics"],
     "soft_skills": ["Autonomy", "Requirements Framing", "Rigor", "Sole Technical Contact", "Self-Learning", "Technology Watch", "Entrepreneurship", "Cross-team Collaboration", "Professional English"]
   },
   "contact": {

@@ -470,25 +470,10 @@ canvas {
   transition: transform 300ms cubic-bezier(0.22, 0.8, 0.28, 1);
 }
 
-/* Maquette ou visuel chiffré : montré en entier, au centre du même cadre 4:3.
-   `relative` le pose au-dessus du fond flouté, qui est en position absolue. */
-.portfolio__shot--whole {
-  position: relative;
-  object-fit: contain;
-  object-position: center;
-}
-
-/* La même image, floutée et agrandie, sous la version entière : elle remplit
-   les bandes avec le fond de la maquette au lieu d'un aplat. L'agrandissement
-   chasse le liseré transparent que le flou laisse sur les bords. */
-.portfolio__shot-backdrop {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: blur(16px) saturate(1.1);
-  transform: scale(1.2);
+/* Maquette ou visuel chiffré : le cadre prend le rapport de ces images, qui est
+   le même pour toutes, et elles s'y voient en entier sans bande autour. */
+.portfolio__figure--wide .portfolio__shot {
+  aspect-ratio: 1376 / 730;
 }
 
 /* Un glissement d'échelle, pas un saut : la capture répond au survol sans
@@ -533,8 +518,6 @@ canvas {
   le léger agrandissement de l'image au survol.
 */
 .portfolio__open {
-  /* Repère du fond flouté des images montrées en entier. */
-  position: relative;
   display: block;
   width: 100%;
   padding: 0;
@@ -1120,14 +1103,36 @@ canvas {
    colonnes, la description tomberait à quatre mots par ligne. */
 @media (max-width: 720px) {
   .portfolio { padding: 16px; }
+  /* Une colonne flex et non plus une grille : un élément collant ne sort pas de
+     sa cellule, et la navigation doit pouvoir rester au bas du panneau. */
   .portfolio__panel {
-    grid-template-columns: 1fr;
-    grid-template-areas: 'figure' 'body' 'nav' 'position';
-    gap: 20px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
     padding: 22px;
   }
+  .portfolio__panel > * { flex-shrink: 0; }
   .portfolio__illustration,
-  .portfolio__figure { max-width: 260px; justify-self: center; }
+  .portfolio__figure { max-width: 260px; align-self: center; }
+  /* Une maquette large est illisible à 260 px : elle prend toute la colonne. */
+  .portfolio__figure--wide { max-width: none; align-self: stretch; }
+
+  /* Toujours sous le pouce : sans ça, passer au projet suivant demandait de
+     faire défiler le texte entier du précédent. Les marges négatives la
+     mènent aux bords du panneau, dont elle recouvre le texte en glissant. */
+  .portfolio__nav {
+    position: sticky;
+    /* Le bas du défilement s'arrête au remplissage du panneau, pas à son bord. */
+    bottom: -22px;
+    z-index: 2;
+    gap: 8px;
+    margin: 0 -22px -22px;
+    padding: 10px 16px;
+    background: #121a15;
+  }
+  /* Onze pastilles à 24 px ne tiennent pas à côté des deux flèches. */
+  .portfolio__stepper { gap: 0; }
+  .portfolio__dot { padding: 0 3px; }
   /* L'illustration ne remplit plus la colonne : le bouton de fermeture ne
      surplombe plus le titre, la gouttière n'a plus lieu d'être. */
   .portfolio__kicker,

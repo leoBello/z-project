@@ -128,6 +128,13 @@ function PortfolioPanel({ section, landmark, onClose }: PortfolioPanelProps) {
     closeButton.current?.focus()
   }, [])
 
+  // Une diapositive s'ouvre par le haut. Sur téléphone le panneau défile, et on
+  // en change depuis le bas : sans ça, la suivante se présentait sur sa dernière
+  // ligne, son image hors de l'écran.
+  useEffect(() => {
+    if (panel.current) panel.current.scrollTop = 0
+  }, [index])
+
   /*
     Ce qui a été lu pendant cette ouverture.
 

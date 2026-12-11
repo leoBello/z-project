@@ -683,9 +683,12 @@ par langue, et un accueil dont le texte survit au démarrage du jeu.
 - Visuels `public/projects/*.webp` tirés des maquettes de `public/vitrine/`
   (gardées en PNG/JPEG : ce sont les images de partage Open Graph, le WebP n'est
   pas lu partout). Une maquette ordinateur + téléphone porte `fit: "contain"` :
-  montrée entière dans le cadre 4:3, sur un fond fait de la même image floutée,
-  au lieu d'être recadrée et de perdre son téléphone. FDJ et Yooz ont leur
+  le cadre de sa diapositive prend son rapport (1376 × 730) au lieu du 4:3, qui
+  la recadrerait et lui ferait perdre son téléphone. FDJ et Yooz ont leur
   visuel chiffré de la même façon
+- Sur téléphone, la navigation du panneau reste collée en bas, et changer de
+  projet remonte à son image. Les espaces insécables du français sont posées à
+  l'affichage (`src/i18n/typography.ts`)
 - **Le texte de l'accueil vit hors de `#root`** (`#seo-content`). Il était
   dedans, React 19 le vidait, et la page rendue que lit Google ne gardait qu'un
   `<canvas>` et deux liens. Masqué visuellement, présent pour les robots et
