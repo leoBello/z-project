@@ -353,6 +353,8 @@ canvas {
 
 .portfolio__panel {
   position: relative;
+  /* La croix passe devant le texte, jamais devant un autre panneau. */
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(200px, 290px) 1fr;
   grid-template-areas:
@@ -365,7 +367,8 @@ canvas {
   gap: 0 30px;
   width: min(880px, 100%);
   max-height: 100%;
-  padding: 28px;
+  --panel-pad: 28px;
+  padding: var(--panel-pad);
   border: 1px solid rgba(245, 220, 149, 0.16);
   border-radius: 20px;
   /* Dégradé très court plutôt qu'un aplat : la carte reçoit une lumière venue
@@ -401,6 +404,30 @@ canvas {
 }
 
 /*
+  Les croix des panneaux restent sous les yeux quand le texte défile.
+
+  Collantes et non plus absolues : posée en absolu dans un panneau qui défile,
+  la croix partait avec la première ligne, et il fallait remonter toute la fiche
+  pour en sortir. Les marges la ramènent à 16 px du coin et annulent sa hauteur,
+  si bien qu'elle ne pousse rien ; dans une grille, elle en couvre toutes les
+  cases pour pouvoir y descendre jusqu'en bas. Fond opaque : le texte passe
+  dessous.
+*/
+.portfolio__close,
+.inventory__close,
+.item-card__close {
+  position: sticky;
+  /* Le défilement commence au remplissage du panneau, pas à son bord. */
+  top: calc(16px - var(--panel-pad));
+  z-index: 3;
+  grid-area: 1 / 1 / -1 / -1;
+  align-self: start;
+  margin: calc(16px - var(--panel-pad)) calc(16px - var(--panel-pad))
+    calc(var(--panel-pad) - 54px) auto;
+  background: #1b261f;
+}
+
+/*
   Cible de 38 px et glyphe centré par la boîte flex.
 
   L'ancien bouton posait un « × » typographique dans une boîte de 30 px : ce
@@ -410,10 +437,6 @@ canvas {
   visible — un bouton de fermeture doit se voir avant d'être cherché.
 */
 .portfolio__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -422,13 +445,8 @@ canvas {
   padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
-  /* Fond opaque plutôt que transparent : sous 720 px, le bouton passe au-dessus
-     de l'illustration et doit rester lisible sur n'importe quelle teinte. */
-  background: rgba(12, 18, 14, 0.55);
   color: var(--hud-fg);
-  opacity: 0.75;
-  transition: opacity 140ms ease, background 140ms ease, border-color 140ms ease,
-    transform 140ms ease;
+  transition: background 140ms ease, border-color 140ms ease, transform 140ms ease;
 }
 
 .portfolio__close svg {
@@ -438,8 +456,7 @@ canvas {
 }
 
 .portfolio__close:hover {
-  opacity: 1;
-  background: rgba(255, 255, 255, 0.12);
+  background: #2c3a31;
   border-color: rgba(255, 255, 255, 0.26);
 }
 
@@ -1155,8 +1172,10 @@ canvas {
     display: flex;
     flex-direction: column;
     gap: 20px;
-    padding: 22px;
+    --panel-pad: 22px;
   }
+  /* Dans une colonne flex, l'écart s'ajoute sous la croix : on le lui reprend. */
+  .portfolio__close { margin-bottom: calc(var(--panel-pad) - 54px - 20px); }
   .portfolio__panel > * { flex-shrink: 0; }
   .portfolio__illustration,
   .portfolio__figure { max-width: 260px; align-self: center; }
@@ -2441,9 +2460,12 @@ body:has(.lightbox) .teleport-menu {
 
 .quests__panel {
   position: relative;
+  /* La croix passe devant le texte, jamais devant un autre panneau. */
+  isolation: isolate;
   width: min(520px, 100%);
   max-height: 100%;
-  padding: 28px;
+  --panel-pad: 28px;
+  padding: var(--panel-pad);
   border: 1px solid rgba(245, 220, 149, 0.16);
   border-radius: 20px;
   background: linear-gradient(158deg, rgba(34, 46, 38, 0.95) 0%, rgba(16, 23, 18, 0.96) 55%);
@@ -2587,9 +2609,12 @@ body:has(.lightbox) .teleport-menu {
 
 .inventory__panel {
   position: relative;
+  /* La croix passe devant le texte, jamais devant un autre panneau. */
+  isolation: isolate;
   width: min(520px, 100%);
   max-height: 100%;
-  padding: 28px;
+  --panel-pad: 28px;
+  padding: var(--panel-pad);
   border: 1px solid rgba(245, 220, 149, 0.16);
   border-radius: 20px;
   background: linear-gradient(158deg, rgba(34, 46, 38, 0.95) 0%, rgba(16, 23, 18, 0.96) 55%);
@@ -2604,9 +2629,6 @@ body:has(.lightbox) .teleport-menu {
 }
 
 .inventory__close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
   display: grid;
   place-items: center;
   width: 38px;
@@ -2614,7 +2636,6 @@ body:has(.lightbox) .teleport-menu {
   padding: 0;
   border: 1px solid rgba(245, 220, 149, 0.2);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
   color: var(--hud-fg);
   transition: background 140ms ease, transform 140ms ease;
 }
@@ -2625,7 +2646,7 @@ body:has(.lightbox) .teleport-menu {
 }
 
 .inventory__close:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: #2c3a31;
 }
 
 .inventory__close:active {
@@ -2783,12 +2804,16 @@ body:has(.lightbox) .teleport-menu {
 
 .item-card__panel {
   position: relative;
+  /* La croix passe devant le texte, jamais devant un autre panneau. */
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(180px, 260px) 1fr;
+  grid-template-areas: 'figure body';
   gap: 0 26px;
   width: min(760px, 100%);
   max-height: 100%;
-  padding: 26px;
+  --panel-pad: 26px;
+  padding: var(--panel-pad);
   border: 1px solid color-mix(in srgb, var(--item-accent) 34%, rgba(245, 220, 149, 0.16));
   border-radius: 20px;
   background: linear-gradient(158deg, rgba(34, 46, 38, 0.96) 0%, rgba(16, 23, 18, 0.97) 55%);
@@ -2817,9 +2842,6 @@ body:has(.lightbox) .teleport-menu {
 }
 
 .item-card__close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
   display: grid;
   place-items: center;
   width: 38px;
@@ -2827,7 +2849,6 @@ body:has(.lightbox) .teleport-menu {
   padding: 0;
   border: 1px solid rgba(245, 220, 149, 0.2);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
   color: var(--hud-fg);
   transition: background 140ms ease, transform 140ms ease;
 }
@@ -2838,7 +2859,7 @@ body:has(.lightbox) .teleport-menu {
 }
 
 .item-card__close:hover {
-  background: rgba(255, 255, 255, 0.14);
+  background: #2c3a31;
 }
 
 .item-card__close:active {
@@ -2852,6 +2873,7 @@ body:has(.lightbox) .teleport-menu {
   Elle épouse maintenant son SVG, quoi qu'il arrive à droite.
 */
 .item-card__illustration {
+  grid-area: figure;
   align-self: start;
   overflow: hidden;
   border-radius: 14px;
@@ -2865,6 +2887,7 @@ body:has(.lightbox) .teleport-menu {
 }
 
 .item-card__body {
+  grid-area: body;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -3030,8 +3053,11 @@ body:has(.lightbox) .teleport-menu {
      côte à côte laissaient six mots par ligne. */
   .item-card__panel {
     grid-template-columns: 1fr;
+    grid-template-areas:
+      'figure'
+      'body';
     gap: 18px;
-    padding: 20px;
+    --panel-pad: 20px;
   }
 
   .item-card__illustration {
@@ -3048,7 +3074,7 @@ body:has(.lightbox) .teleport-menu {
   }
 
   .inventory__panel {
-    padding: 20px;
+    --panel-pad: 20px;
   }
 
   .inventory__grid {
