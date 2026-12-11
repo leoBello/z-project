@@ -167,10 +167,8 @@ describe('les pages de réalisation', () => {
 describe('le sitemap', () => {
   const xml = buildSitemap(fr)
 
-  it("contient l'accueil, les deux profils et chaque réalisation dans les deux langues", () => {
+  it("contient l'accueil et chaque réalisation dans les deux langues", () => {
     expect(xml).toContain(`<loc>${SITE_URL}/</loc>`)
-    expect(xml).toContain(`<loc>${SITE_URL}/profil/</loc>`)
-    expect(xml).toContain(`<loc>${SITE_URL}/en/profile/</loc>`)
     for (const project of fr.projects) {
       for (const locale of LOCALES) {
         expect(xml).toContain(`<loc>${projectUrl(locale, project.id)}</loc>`)

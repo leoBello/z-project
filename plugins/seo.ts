@@ -34,6 +34,8 @@ import {
  *      exécutent le JavaScript comme pour ceux qui ne le font pas ;
  *   2. il génère **`/profil/` et `/en/profile/`**, et **une page par
  *      réalisation et par langue**, appariées par `hreflang` ;
+ *      En production, les deux pages profil renvoient au jeu (`vercel.json`) :
+ *      un visiteur venu de Google tombait sur la version texte ;
  *   3. il publie **`/sitemap.xml`**, **`/llms.txt`** et **`/llms-full.txt`** ;
  *   4. il injecte le JSON-LD adapté à chaque page.
  *

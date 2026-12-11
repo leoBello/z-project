@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/profil", "destination": "/", "permanent": true },
+    { "source": "/profil/", "destination": "/", "permanent": true },
+    { "source": "/en/profile", "destination": "/", "permanent": true },
+    { "source": "/en/profile/", "destination": "/", "permanent": true }
+  ]
+}
