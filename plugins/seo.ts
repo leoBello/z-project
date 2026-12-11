@@ -4,12 +4,17 @@ import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 import { trackingTags } from './analytics.ts'
 import {
-  buildFallback,
+  buildHomeContent,
   buildJsonLd,
+  buildLlmsFullTxt,
   buildLlmsTxt,
   buildProfilePage,
+  buildProjectJsonLd,
+  buildProjectPage,
+  buildSitemap,
   LOCALES,
   profilePath,
+  projectPath,
   type Dict,
   type Dicts,
   type Locale,
@@ -24,16 +29,13 @@ import {
  * (et en dev) à partir d'une seule source de vérité — `src/i18n/*.json`, les
  * mêmes fichiers que le jeu affiche :
  *
- *   1. il écrit une version HTML sémantique du portfolio **à l'intérieur de
- *      `#root`**. React 19 vide le conteneur à son premier rendu : ce contenu
- *      ne subsiste que pour les visiteurs sans JS ;
- *   2. il génère **`/profil/` et `/en/profile/`**, deux vraies pages texte
- *      statiques et indexables, appariées par `hreflang`. Ce sont elles qui
- *      portent le référencement : elles survivent au rendu, se chargent en
- *      quelques kilo-octets, et un lien réel de l'accueil y mène ;
- *   3. il publie **`/llms.txt`**, résumé Markdown pour les moteurs génératifs ;
- *   4. il injecte le JSON-LD adapté à chaque page (`WebPage` sur l'accueil,
- *      `ProfilePage` + `FAQPage` sur les pages texte).
+ *   1. il pose le contenu texte de l'accueil **à côté de `#root`**, où React ne
+ *      le vide pas : il reste dans la page rendue, pour les robots qui
+ *      exécutent le JavaScript comme pour ceux qui ne le font pas ;
+ *   2. il génère **`/profil/` et `/en/profile/`**, et **une page par
+ *      réalisation et par langue**, appariées par `hreflang` ;
+ *   3. il publie **`/sitemap.xml`**, **`/llms.txt`** et **`/llms-full.txt`** ;
+ *   4. il injecte le JSON-LD adapté à chaque page.
  *
  * Tout ce qui est statique (title, meta, Open Graph…) reste écrit à la main dans
  * `index.html` : seul le contenu dérivé des données passe par ici, pour ne
@@ -43,7 +45,7 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url))
 
-/** La langue de l'accueil, donc celle du repli injecté dans `#root`. */
+/** La langue de l'accueil, donc celle du contenu posé à côté de `#root`. */
 const DEFAULT_LOCALE: Locale = 'fr'
 
 function readDict(locale: Locale): Dict {
@@ -69,20 +71,55 @@ function inlineJson(json: string): string {
 }
 
 /**
+ * Toutes les pages texte, par chemin (sans barre de tête, avec barre finale).
+ *
+ * Une seule liste pour le build et pour le serveur de développement : une page
+ * ajoutée ici existe aux deux endroits, sans seconde table à tenir.
+ *
  * `tracking` est passé au build et jamais par le middleware de développement :
  * les dizaines de rechargements d'une session de travail n'ont rien à faire
  * dans les statistiques. C'est le pendant de `apply: 'build'` sur le plugin
  * `analytics`, que ces pages-ci ne traversent pas — elles sont écrites à la
  * main, pas transformées par Vite.
  */
-function profileHtml(locale: Locale, tracking: string): string {
-  const dict = readDict(locale)
-  return buildProfilePage(dict, locale, inlineJson(buildJsonLd(dict, locale)), tracking)
+function pages(tracking: string): Map<string, () => string> {
+  const all = new Map<string, () => string>()
+
+  for (const locale of LOCALES) {
+    all.set(profilePath(locale), () => {
+      const dict = readDict(locale)
+      return buildProfilePage(dict, locale, inlineJson(buildJsonLd(dict, locale)), tracking)
+    })
+
+    for (const { id } of readDict(locale).projects) {
+      all.set(projectPath(locale, id), () => {
+        const dict = readDict(locale)
+        const project = dict.projects.find((candidate) => candidate.id === id)
+        if (!project) throw new Error(`Réalisation disparue du dictionnaire : ${id}`)
+        return buildProjectPage(
+          dict,
+          locale,
+          project,
+          inlineJson(buildProjectJsonLd(dict, locale, project)),
+          tracking,
+        )
+      })
+    }
+  }
+
+  return all
 }
 
-/** Chemins servis en dev, avec ou sans barre finale. */
-function matches(path: string, target: string): boolean {
-  return path === `/${target}` || path === `/${target.replace(/\/$/, '')}`
+/** Fichiers texte servis à la racine. */
+const TEXT_FILES: Record<string, { type: string; build: () => string }> = {
+  'llms.txt': { type: 'text/plain', build: () => buildLlmsTxt(readDicts()) },
+  'llms-full.txt': { type: 'text/plain', build: () => buildLlmsFullTxt(readDicts()) },
+  'sitemap.xml': { type: 'application/xml', build: () => buildSitemap(readDict(DEFAULT_LOCALE)) },
+}
+
+/** `projets/x/` pour `/projets/x/`, `/projets/x` ou `/projets/x/index.html`. */
+function pageKey(path: string): string {
+  return path.replace(/^\//, '').replace(/index\.html$/, '').replace(/\/?$/, '/')
 }
 
 export function seo(): Plugin {
@@ -100,9 +137,17 @@ export function seo(): Plugin {
       handler(html) {
         const dict = readDict(DEFAULT_LOCALE)
         const jsonLd = inlineJson(buildJsonLd(dict, 'home'))
+        const entry = '<script type="module" src="/src/main.tsx"></script>'
+
+        // Garde-fou : sans ce point d'ancrage, l'accueil partirait sans son
+        // texte et sans un mot d'erreur — exactement la régression silencieuse
+        // que ce plugin existe pour empêcher.
+        if (!html.includes(entry)) {
+          throw new Error('seo : point d’insertion du contenu de l’accueil introuvable dans index.html')
+        }
 
         return html
-          .replace('<div id="root"></div>', `<div id="root">${buildFallback(dict)}</div>`)
+          .replace(entry, `${buildHomeContent(dict)}\n    ${entry}`)
           .replace(
             '</head>',
             `    <script type="application/ld+json">${jsonLd}</script>\n  </head>`,
@@ -118,37 +163,32 @@ export function seo(): Plugin {
       server.middlewares.use((req, res, next) => {
         const path = (req.url ?? '').split('?')[0]
 
-        if (path === '/llms.txt') {
-          res.setHeader('Content-Type', 'text/plain; charset=utf-8')
-          res.end(buildLlmsTxt(readDicts()))
+        const file = TEXT_FILES[path.replace(/^\//, '')]
+        if (file) {
+          res.setHeader('Content-Type', `${file.type}; charset=utf-8`)
+          res.end(file.build())
           return
         }
 
-        const locale = LOCALES.find((candidate) => matches(path, profilePath(candidate)))
-        if (!locale) {
+        const page = path === '/' ? undefined : pages('').get(pageKey(path))
+        if (!page) {
           next()
           return
         }
 
         res.setHeader('Content-Type', 'text/html; charset=utf-8')
-        res.end(profileHtml(locale, ''))
+        res.end(page())
       })
     },
 
     generateBundle() {
-      for (const locale of LOCALES) {
-        this.emitFile({
-          type: 'asset',
-          fileName: `${profilePath(locale)}index.html`,
-          source: profileHtml(locale, tracking),
-        })
+      for (const [path, page] of pages(tracking)) {
+        this.emitFile({ type: 'asset', fileName: `${path}index.html`, source: page() })
       }
 
-      this.emitFile({
-        type: 'asset',
-        fileName: 'llms.txt',
-        source: buildLlmsTxt(readDicts()),
-      })
+      for (const [fileName, file] of Object.entries(TEXT_FILES)) {
+        this.emitFile({ type: 'asset', fileName, source: file.build() })
+      }
     },
   }
 }
