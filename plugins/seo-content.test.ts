@@ -104,6 +104,18 @@ describe('les données structurées', () => {
     expect(person.knowsLanguage).toEqual(['fr', 'en', 'pt'])
     // L'IA ouvre la liste : c'est ce qu'un moteur lit en premier.
     expect((person.knowsAbout as string[])[0]).toBe('Automatisation IA')
+    // Une liste courte : au-delà, plus rien n'y est mis en avant.
+    expect((person.knowsAbout as string[]).length).toBeLessThanOrEqual(15)
+  })
+
+  it('ne donnent aucun client pour employeur', () => {
+    expect(person.worksFor).toEqual({ '@id': `${SITE_URL}/#business` })
+  })
+
+  it("n'annoncent pas d'application notée ou vendue", () => {
+    // Google réclame prix et avis à une `WebApplication`, et signale en erreur
+    // chaque réalisation qui n'en a pas.
+    expect(JSON.stringify(graph)).not.toContain('WebApplication')
   })
 
   it('décrivent une activité locale à Marseille', () => {

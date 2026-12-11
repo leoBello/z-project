@@ -132,10 +132,10 @@ export type Dicts = Record<Locale, Dict>
 
 /** Ordre d'affichage des familles de compétences, aligné sur `sections.ts`. */
 const SKILL_GROUPS = [
+  'data_ml',
   'frontend',
   'backend',
   'cloud_devops',
-  'data_ml',
   'tools_methods',
   'soft_skills',
 ] as const
@@ -189,6 +189,7 @@ interface Copy {
     home: string
     whatItDoes: string
     whatItShows: string
+    breadcrumb: string
     /** Attribution ajoutée à la description d'une page de réalisation. */
     byline: string
   }
@@ -207,31 +208,6 @@ export function esc(value: string): string {
     .replace(/"/g, '&quot;')
 }
 
-/** Toutes les compétences, dédoublonnées, dans l'ordre des familles. */
-export function allSkills(dict: Dict): string[] {
-  const seen = new Set<string>()
-  for (const group of SKILL_GROUPS) {
-    for (const skill of dict.skills[group] ?? []) seen.add(skill)
-  }
-  return [...seen]
-}
-
-/**
- * Compétences déclarées **plus** technologies réellement employées dans les
- * réalisations.
- *
- * WordPress, Stripe ou Cloudflare Workers n'apparaissent dans aucune famille de
- * compétences, alors qu'ils portent une réalisation entière. Les ajouter ici
- * n'invente rien : la réalisation qui les emploie est décrite sur le site.
- */
-function knowsAbout(dict: Dict, locale: Locale): string[] {
-  const seen = new Set([...FOCUS[locale], ...allSkills(dict)])
-  for (const project of dict.projects) {
-    for (const tag of project.tags) seen.add(tag)
-  }
-  return [...seen]
-}
-
 /**
  * L'accroche : la description de l'auteur partout où il en faut une.
  *
@@ -243,19 +219,9 @@ function intro(dict: Dict): string {
   return dict.about.tagline
 }
 
-/**
- * Un texte à plusieurs blocs ramené à une ligne.
- *
- * Les réponses de FAQ partent dans du JSON-LD, où une valeur est une chaîne :
- * les sauts de ligne d'une description de mission n'y ont pas de sens.
- */
+/** Un texte à plusieurs blocs ramené à une ligne, pour `llms-full.txt`. */
 function flatten(text: string): string {
   return text.split('\n\n').join(' ')
-}
-
-/** La mission en cours, celle que la FAQ et `worksFor` citent. */
-function currentJob(dict: Dict): Experience | undefined {
-  return dict.experience.find((job) => job.featured)
 }
 
 /** Une adresse relative de `public/` rendue absolue, pour le JSON-LD et l'Open Graph. */
@@ -277,9 +243,10 @@ function host(url: string): string {
  *
  * Reprises mot pour mot du profil validé, dans son ordre — l'IA et
  * l'automatisation d'abord, parce que c'est là qu'est la demande. C'est le
- * profil que publient aussi Malt, Codeur et LinkedIn : les trois profils et le site décrivent la même personne dans les
- * mêmes termes, ce qui aide un moteur à les rattacher à une seule entité. Le
- * jeu les montre dans la biographie ; ici elles deviennent des offres nommées.
+ * profil que publient aussi Malt, Codeur et LinkedIn : les trois profils et le
+ * site décrivent la même personne dans les mêmes termes, ce qui aide un moteur
+ * à les rattacher à une seule entité. Le jeu les montre dans la biographie ;
+ * ici elles deviennent des offres nommées.
  */
 const SERVICES_FR: readonly Service[] = [
   {
@@ -335,9 +302,10 @@ const STACK_EN =
 /**
  * Compétences dans l'ordre de mise en avant du profil validé.
  *
- * Elles ouvrent `knowsAbout` : un moteur lit cette liste comme ce que la
- * personne fait, et l'ordre de la liste des compétences du jeu — pensé pour un
- * recruteur front-end — mettait React devant l'IA et la création de sites.
+ * Elles **sont** `knowsAbout`, à elles seules : un moteur lit cette liste comme
+ * ce que la personne fait. Y verser aussi toutes les compétences du jeu et les
+ * technologies de chaque réalisation donnait une centaine d'entrées, où
+ * « Rigueur » et « Robotique » pesaient autant que « Agent IA ».
  */
 const FOCUS: Record<Locale, readonly string[]> = {
   fr: ['Automatisation IA', 'Agent IA', 'n8n', 'Création de site internet', 'Application web', 'Application mobile (PWA)', 'WordPress', 'Shopify', 'React', 'Next.js', 'TypeScript', 'Node.js', 'PostgreSQL', 'Supabase', 'Maintenance de site'],
@@ -354,7 +322,6 @@ const FOCUS: Record<Locale, readonly string[]> = {
  */
 function faqFr(dict: Dict) {
   const { about, contact } = dict
-  const job = currentJob(dict)
 
   return [
     {
@@ -394,14 +361,6 @@ function faqFr(dict: Dict) {
         `(${contact.codeur}), sur LinkedIn (${contact.linkedin}) ou sur GitHub (${contact.github}). ` +
         `Son portfolio est en ligne sur https://${contact.website}.`,
     },
-    ...(job
-      ? [
-          {
-            question: `Sur quoi ${about.name} travaille-t-il actuellement ?`,
-            answer: `${job.role} chez ${job.company} (${job.period}, ${job.location}). ${flatten(job.description)}`,
-          },
-        ]
-      : []),
     {
       question: `Qu’est-ce que le portfolio ${contact.website} ?`,
       answer:
@@ -415,7 +374,6 @@ function faqFr(dict: Dict) {
 
 function faqEn(dict: Dict) {
   const { about, contact } = dict
-  const job = currentJob(dict)
 
   return [
     {
@@ -454,14 +412,6 @@ function faqEn(dict: Dict) {
         `(${contact.codeur}) profiles, on LinkedIn (${contact.linkedin}) or on GitHub ` +
         `(${contact.github}). The portfolio is online at https://${contact.website}.`,
     },
-    ...(job
-      ? [
-          {
-            question: `What is ${about.name} working on right now?`,
-            answer: `${job.role} at ${job.company} (${job.period}, ${job.location}). ${flatten(job.description)}`,
-          },
-        ]
-      : []),
     {
       question: `What is the ${contact.website} portfolio?`,
       answer:
@@ -479,7 +429,9 @@ const COPY: Record<Locale, Copy> = {
     projectsPath: 'projets/',
     htmlLang: 'fr',
     ogLocale: 'fr_FR',
-    title: 'Léo Bello — Développeur web et IA à Marseille : automatisations, sites, applications web et mobiles',
+    // Pas le titre de l'accueil : deux pages au même titre se disputent la même
+    // place, et Google n'en garde qu'une.
+    title: 'Léo Bello, développeur web et IA à Marseille — prestations, réalisations, parcours',
     description:
       'Léo Bello, développeur web et IA freelance à Marseille : automatisations et assistants IA, ' +
       'sites et boutiques en ligne, applications web et mobiles, reprise et maintenance. ' +
@@ -516,7 +468,8 @@ const COPY: Record<Locale, Copy> = {
       otherProjects: 'Autres réalisations',
       home: 'Accueil',
       whatItDoes: 'Ce que le projet fait',
-      whatItShows: 'Ce qu’il démontre',
+      whatItShows: 'Ce qu’il faut retenir',
+      breadcrumb: 'Fil d’Ariane',
       byline: 'Réalisation de Léo Bello, développeur web et IA à Marseille.',
     },
     faq: faqFr,
@@ -563,7 +516,8 @@ const COPY: Record<Locale, Copy> = {
       otherProjects: 'More work',
       home: 'Home',
       whatItDoes: 'What it does',
-      whatItShows: 'What it shows',
+      whatItShows: 'The takeaway',
+      breadcrumb: 'Breadcrumb',
       byline: 'Built by Léo Bello, web and AI developer in Marseille.',
     },
     faq: faqEn,
@@ -617,6 +571,18 @@ function paragraphsHtml(text: string): string {
     .join('')
 }
 
+/**
+ * Dimensions annoncées d'une image.
+ *
+ * Elles réservent sa place avant son arrivée, sans quoi le texte saute sous les
+ * yeux du lecteur. Ce sont des rapports, pas des mesures : une maquette est
+ * toujours en 1376 × 730, une capture à peu près en 16:10, et le CSS
+ * (`height: auto`) rend la vraie proportion dès que le fichier est lu.
+ */
+function imageSize(photo: Photo): string {
+  return photo.fit === 'contain' ? 'width="1376" height="730"' : 'width="1600" height="1000"'
+}
+
 function servicesHtml(copy: Copy): string {
   return copy.services
     .map(
@@ -642,7 +608,7 @@ function projectsHtml(dict: Dict, copy: Copy, locale: Locale): string {
       // regarde, là où le nom du projet ne le dirait pas.
       const first = project.screenshots[0]
       const shot = first
-        ? `<p><img src="${esc(first.src)}" alt="${esc(first.caption)}" loading="lazy" decoding="async" /></p>`
+        ? `<p><img src="${esc(first.src)}" alt="${esc(first.caption)}" ${imageSize(first)} loading="lazy" decoding="async" /></p>`
         : ''
       return (
         `<article><h3><a href="/${projectPath(locale, project.id)}">${esc(project.name)}</a> — ${esc(project.tagline)}</h3>` +
@@ -800,7 +766,7 @@ const PAGE_STYLE = `
   ul { padding-left: 1.2rem; }
   a { color: #7fb8e6; }
   header p { margin: .2rem 0; color: #b9b3a2; }
-  img { display: block; width: 100%; height: auto; margin: .8rem 0; border-radius: 10px; border: 1px solid #2a333c; }
+  img { display: block; box-sizing: border-box; width: 100%; height: auto; margin: .8rem 0; border-radius: 10px; border: 1px solid #2a333c; }
   figure { margin: 1.4rem 0; }
   figure img { margin: 0; }
   figcaption { margin-top: .5rem; font-size: .9rem; color: #b9b3a2; }
@@ -974,7 +940,7 @@ export function buildProjectPage(
   const figures = project.screenshots
     .map(
       (shot, index) =>
-        `<figure><img src="${esc(shot.src)}" alt="${esc(shot.caption)}"` +
+        `<figure><img src="${esc(shot.src)}" alt="${esc(shot.caption)}" ${imageSize(shot)}` +
         // La première image est au-dessus de la ligne de flottaison : la
         // charger paresseusement retarderait le seul visuel qu'on voit.
         `${index === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" />` +
@@ -1012,7 +978,7 @@ export function buildProjectPage(
       tracking,
     }) +
     `<body>\n<main>\n` +
-    `<nav class="crumbs" aria-label="Fil d’Ariane"><a href="/">${esc(dict.about.name)}</a> › ` +
+    `<nav class="crumbs" aria-label="${esc(copy.labels.breadcrumb)}"><a href="/">${esc(dict.about.name)}</a> › ` +
     `<a href="/${copy.path}">${esc(copy.headings.projects)}</a> › ${esc(project.name)}</nav>` +
     `<header><h1>${esc(project.name)} — ${esc(project.tagline)}</h1>` +
     `<p>${esc(copy.labels.client)} : ${esc(project.client)} · ${esc(project.period)}</p></header>` +
@@ -1133,7 +1099,6 @@ function llmsContact(dict: Dict): string[] {
  */
 export function buildLlmsTxt(dicts: Dicts): string {
   const dict = dicts.en
-  const job = currentJob(dict)
 
   return [
     ...llmsHeader(dict),
@@ -1167,11 +1132,9 @@ export function buildLlmsTxt(dicts: Dicts): string {
     '',
     `${STACK_EN}.`,
     '',
-    '## Current engagement',
+    '## Availability',
     '',
-    job
-      ? `- ${job.role} at ${job.company} (${job.period}, ${job.location}).`
-      : '- Available for new projects.',
+    '- Available for new freelance projects.',
     '',
     ...llmsProfiles(dict),
     '',
@@ -1261,7 +1224,6 @@ const AREA_SERVED = [
 /** Identité : un seul nœud `Person`, référencé par `@id` partout ailleurs. */
 function personNode(dict: Dict, locale: Locale) {
   const { about, contact } = dict
-  const job = currentJob(dict)
 
   return {
     '@type': 'Person',
@@ -1284,7 +1246,7 @@ function personNode(dict: Dict, locale: Locale) {
       addressCountry: 'FR',
     },
     sameAs: sameAs(dict),
-    knowsAbout: knowsAbout(dict, locale),
+    knowsAbout: [...FOCUS[locale]],
     knowsLanguage: ['fr', 'en', 'pt'],
     alumniOf: dict.education.map((entry) => ({
       '@type': 'EducationalOrganization',
@@ -1298,7 +1260,9 @@ function personNode(dict: Dict, locale: Locale) {
       skills: COPY[locale].stack,
       occupationLocation: { '@type': 'City', name: 'Marseille' },
     },
-    ...(job ? { worksFor: { '@type': 'Organization', name: job.company } } : {}),
+    // Son activité freelance, et non la mission la plus récente : annoncer un
+    // client comme employeur ferait passer Léo pour indisponible.
+    worksFor: { '@id': BUSINESS_ID },
     makesOffer: { '@id': `${SITE_URL}/#services` },
   }
 }
@@ -1312,7 +1276,7 @@ function personNode(dict: Dict, locale: Locale) {
  * chez lui et chez ses clients, il n'a pas de local à afficher — donc la ville
  * seule, et la zone servie pour dire jusqu'où il se déplace.
  */
-function businessNode(dict: Dict, locale: Locale) {
+function businessNode(dict: Dict) {
   const { about, contact } = dict
   return {
     '@type': 'ProfessionalService',
@@ -1334,7 +1298,6 @@ function businessNode(dict: Dict, locale: Locale) {
     knowsLanguage: ['fr', 'en', 'pt'],
     sameAs: [contact.malt, contact.codeur],
     makesOffer: { '@id': `${SITE_URL}/#services` },
-    inLanguage: COPY[locale].htmlLang,
   }
 }
 
@@ -1345,16 +1308,15 @@ function projectId(project: Project): string {
 /**
  * Un nœud par réalisation.
  *
- * `WebSite` pour une réalisation publique, à son adresse ; `WebApplication`
- * pour une application privée ou un produit. Deux sous-types de
- * `CreativeWork`, plus précis que lui : c'est ce qui permet à un moteur de
- * répondre « il a fait le site de réservation de BeyondParis Escape » plutôt
- * que « il a publié quelque chose ». `creator` pointe vers la même personne que
- * tout le reste du graphe — c'est cette arête qui attribue le travail.
+ * `WebSite` pour une réalisation publique, à son adresse ; `CreativeWork` pour
+ * une application privée ou un produit. Pas `WebApplication` : Google y attend
+ * un prix et des avis, et signale chaque fiche qui n'en a pas comme une erreur
+ * dans la Search Console. `creator` pointe vers la même personne que tout le
+ * reste du graphe — c'est cette arête qui attribue le travail.
  */
 function projectNode(project: Project, locale: Locale) {
   return {
-    '@type': project.website ? 'WebSite' : 'WebApplication',
+    '@type': project.website ? 'WebSite' : 'CreativeWork',
     '@id': projectId(project),
     name: project.name,
     disambiguatingDescription: project.tagline,
@@ -1367,8 +1329,6 @@ function projectNode(project: Project, locale: Locale) {
       contentUrl: absolute(shot.src),
       caption: shot.caption,
     })),
-    ...(project.website ? {} : { applicationCategory: 'BusinessApplication', operatingSystem: 'Web' }),
-    dateCreated: project.period,
     inLanguage: COPY[locale].htmlLang,
     keywords: project.tags.join(', '),
     creator: { '@id': PERSON_ID },
@@ -1439,7 +1399,7 @@ function websiteNode(dict: Dict) {
 
 /** Identité partagée par toutes les pages : la personne, l'activité, l'offre, le site. */
 function identityNodes(dict: Dict, locale: Locale) {
-  return [personNode(dict, locale), businessNode(dict, locale), serviceNode(dict, locale), websiteNode(dict)]
+  return [personNode(dict, locale), businessNode(dict), serviceNode(dict, locale), websiteNode(dict)]
 }
 
 function graph(nodes: unknown[]): string {
@@ -1470,7 +1430,7 @@ export function buildJsonLd(dict: Dict, page: 'home' | Locale): string {
             '@type': 'WebPage',
             '@id': `${SITE_URL}/#webpage`,
             url: `${SITE_URL}/`,
-            name: copy.title,
+            name: `${dict.about.name} — ${dict.about.title}`,
             description: intro(dict),
             inLanguage: 'fr',
             isPartOf: { '@id': `${SITE_URL}/#website` },
