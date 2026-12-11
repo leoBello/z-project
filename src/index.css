@@ -3832,9 +3832,11 @@ body:has(.lightbox) .teleport-menu {
   gap: 14px;
   max-width: min(72ch, calc(100vw - 32px));
   padding: 10px 14px;
+  border: 1px solid rgba(245, 220, 149, 0.16);
   border-radius: 14px;
-  background: var(--hud-bg);
-  backdrop-filter: blur(6px);
+  /* Opaque, contrairement au reste du HUD : c'est un texte à lire et une
+     réponse à donner, et le décor passait à travers les deux. */
+  background: #16211a;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
   color: var(--hud-fg);
   pointer-events: auto;
@@ -3969,6 +3971,28 @@ body:has(.lightbox) .teleport-menu {
   }
 }
 
+/*
+  Téléphone couché : le bas est pris par les commandes et le milieu par le héros.
+  Le bandeau se range en haut, entre la minimap et la colonne de réglages.
+*/
+@media (pointer: coarse) and (hover: none) and (orientation: landscape) and (max-height: 500px) {
+  .consent {
+    top: var(--settings-top);
+    bottom: auto;
+    left: calc(var(--settings-top) + var(--minimap-map) + 16px + 12px);
+    right: 194px;
+    transform: none;
+    max-width: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .consent__actions > .consent__button {
+    flex: 1;
+  }
+}
+
 /* Écran étroit : le bandeau de chronomètre passe sous les cœurs, et le titre
    d'arrivée doit tenir sur la largeur d'un téléphone. */
 @media (max-width: 560px) {
@@ -3994,6 +4018,18 @@ body:has(.lightbox) .teleport-menu {
 
   .consent__actions > .consent__button {
     flex: 1;
+  }
+
+  /*
+    Sur un téléphone tenu droit, le bandeau quitte le bas de l'écran : en
+    colonne, il montait jusqu'au héros, qu'on ne voyait plus depuis que son fond
+    est opaque. Il se range sous la minimap, seule bande où rien ne se passe.
+  */
+  @media (pointer: coarse) and (hover: none) and (orientation: portrait) {
+    .consent {
+      top: calc(var(--settings-top) + var(--minimap-map) + 35px + 10px);
+      bottom: auto;
+    }
   }
 
   /* Le classement garde ses huit colonnes et les fait défiler à l'horizontale :
