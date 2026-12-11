@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import { PLAYER } from '../config/gameplay'
 import { resetParry } from './parry'
 
 /**
@@ -10,8 +11,13 @@ import { resetParry } from './parry'
  * muter un objet, et les consommateurs le lisent dans leur propre `useFrame`.
  */
 export const playerTransform = {
-  /** Position monde du centre de la capsule. */
-  position: new Vector3(0, 2, 0),
+  /**
+   * Position monde du centre de la capsule.
+   *
+   * Part du point d'apparition : la caméra la lit avant que le joueur ne soit
+   * chargé, et cadrerait sinon un endroit où il n'est pas.
+   */
+  position: new Vector3(...PLAYER.spawn),
   /** Orientation du modèle (radians, axe Y). */
   yaw: 0,
   /** Vrai quand le raycast sol touche quelque chose sous le joueur. */
