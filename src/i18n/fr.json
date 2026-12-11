@@ -640,7 +640,7 @@
       "featured": true,
       "company": "Bleu Tomate",
       "role": "Développeur Front-end React / TypeScript — projets livrés de bout en bout, freelance",
-      "period": "Mai 2025 — Août 2026",
+      "period": "Mai 2025 — Aujourd'hui",
       "location": "Marseille, Provence-Alpes-Côte d'Azur, France",
       "description": "Plusieurs campagnes de communication menées de bout en bout, du recueil du besoin à la mise en production, en étant le seul interlocuteur technique de chaque projet.\n\nCadrage et architecture technique, maquettage des interfaces, puis développement : front React / TypeScript, intégration d'API, scripts Google Apps Script et Cloud Functions sur Firebase.\n\nLa mise en ligne et le suivi comptent autant que le code : pipelines CI/CD, tests unitaires, documentation technique et lecture des KPI une fois le projet en production.",
       "tags": ["React", "TypeScript", "API REST", "Firebase", "Cloud Functions", "Google Apps Script", "CI/CD"]
