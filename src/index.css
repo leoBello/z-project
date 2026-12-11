@@ -736,6 +736,52 @@ canvas {
   opacity: 0.9;
 }
 
+/* Le parcours : un filet, un point par poste. */
+.portfolio__timeline {
+  display: grid;
+  gap: 16px;
+  margin: 18px 0 0;
+  padding: 0 0 0 18px;
+  border-left: 1px solid rgba(245, 220, 149, 0.3);
+  list-style: none;
+}
+
+.portfolio__milestone {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+
+/* Centré sur le filet : 18px de retrait, plus la moitié du point et du filet. */
+.portfolio__milestone::before {
+  content: '';
+  position: absolute;
+  left: -22px;
+  top: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f5dc95;
+}
+
+.portfolio__period {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #f5dc95;
+  opacity: 0.85;
+}
+
+.portfolio__place {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.portfolio__detail {
+  font-size: 12.5px;
+  line-height: 1.5;
+  opacity: 0.8;
+}
+
 .portfolio__tags {
   display: flex;
   flex-wrap: wrap;

@@ -52,6 +52,15 @@ export interface PortfolioPhoto {
   fit?: string
 }
 
+/** Une ligne de parcours : un poste ou un diplôme. */
+export interface PortfolioTimelineEntry {
+  id: string
+  title: string
+  detail: string
+  /** Absente pour un diplôme sans date : la ligne est alors omise. */
+  period?: string
+}
+
 export interface PortfolioSlide {
   /** Clé stable. Amorce le tirage de l'illustration et sert de `key` React. */
   id: string
@@ -81,6 +90,8 @@ export interface PortfolioSlide {
    */
   photos?: readonly PortfolioPhoto[]
   paragraphs?: readonly string[]
+  /** Parcours, du plus récent au plus ancien. */
+  timeline?: readonly PortfolioTimelineEntry[]
   tags?: readonly string[]
   links?: readonly PortfolioLink[]
 }
@@ -107,6 +118,7 @@ export function buildSlides(section: PortfolioSection, dict: Dictionary): Portfo
     meta: slide.meta && nonBreaking(slide.meta),
     paragraphs: slide.paragraphs?.map(nonBreaking),
     photos: slide.photos?.map((photo) => ({ ...photo, caption: nonBreaking(photo.caption) })),
+    timeline: slide.timeline?.map((entry) => ({ ...entry, detail: nonBreaking(entry.detail) })),
   }))
 }
 
@@ -198,16 +210,35 @@ function rawSlides(section: PortfolioSection, dict: Dictionary): PortfolioSlide[
       }))
 
     case 'background':
-      return dict.education.map((entry, index) => ({
-        id: `education-${index}`,
-        accentIndex: index,
-        motif: 'strata' as const,
-        title: entry.school,
-        // Un diplôme du tableau n'a pas de période : la ligne est alors omise
-        // plutôt qu'affichée vide.
-        meta: entry.period || undefined,
-        paragraphs: [entry.degree],
-      }))
+      // Deux diapositives et non une par poste : les missions importantes sont
+      // déjà racontées dans « Projets ». Ce qu'on vient chercher ici, c'est la
+      // suite des postes, qui se lit d'un coup d'œil.
+      return [
+        {
+          id: 'experience',
+          accentIndex: 0,
+          motif: 'pipeline',
+          title: dict.ui.background.experience,
+          timeline: dict.experience.map((entry) => ({
+            id: entry.id,
+            title: entry.company,
+            detail: entry.role,
+            period: entry.period,
+          })),
+        },
+        {
+          id: 'education',
+          accentIndex: 1,
+          motif: 'strata',
+          title: dict.ui.background.education,
+          timeline: dict.education.map((entry, index) => ({
+            id: `education-${index}`,
+            title: entry.school,
+            detail: entry.degree,
+            period: entry.period || undefined,
+          })),
+        },
+      ]
 
     case 'contact':
       return [
