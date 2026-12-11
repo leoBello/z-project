@@ -306,6 +306,18 @@ function PortfolioPanel({ section, landmark, onClose }: PortfolioPanelProps) {
             </p>
           ))}
 
+          {slide.timeline && (
+            <ol className="portfolio__timeline">
+              {slide.timeline.map((entry) => (
+                <li key={entry.id} className="portfolio__milestone">
+                  {entry.period && <span className="portfolio__period">{entry.period}</span>}
+                  <strong className="portfolio__place">{entry.title}</strong>
+                  <span className="portfolio__detail">{entry.detail}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+
           {slide.tags && slide.tags.length > 0 && (
             <ul className="portfolio__tags">
               {slide.tags.map((tag) => (

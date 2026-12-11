@@ -59,15 +59,17 @@ function dismissTouchHints() {
  * Le garde sur `#boot` compte : l'écran de chargement (défini dans
  * `index.html`, retiré par `BootScreen`) recouvre encore tout. Un doigt posé
  * dessus pendant le chargement effacerait des bulles que personne n'a jamais
- * vues.
+ * vues. Le bandeau de cookies a le même passe-droit : y répondre est le premier
+ * geste de la visite, et n'apprend pas à jouer.
  */
 export function useTouchHintsVisible(): boolean {
   const visible = !useSyncExternalStore(subscribe, getDismissed)
 
   useEffect(() => {
     if (!visible) return
-    const onPointerDown = () => {
+    const onPointerDown = (event: PointerEvent) => {
       if (document.getElementById('boot')) return
+      if (event.target instanceof Element && event.target.closest('.consent')) return
       dismissTouchHints()
     }
     window.addEventListener('pointerdown', onPointerDown, { capture: true })

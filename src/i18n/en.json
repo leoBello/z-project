@@ -208,6 +208,10 @@
       "background": "Background",
       "contact": "Contact"
     },
+    "background": {
+      "experience": "Experience",
+      "education": "Education"
+    },
     "sectionActions": {
       "projects": "View the projects",
       "bio": "Read the bio",
@@ -396,7 +400,7 @@
     "title": "Web & AI developer in Marseille: automation, websites, web and mobile apps",
     "tagline": "AI automation and assistants, websites, web and mobile apps, from mockup to launch. 7 years of experience (FDJ, Yooz). Delivered tested and documented, and you stay in control.",
     "location": "Marseille, Provence-Alpes-Côte d'Azur, France",
-    "bio": "Want a task automated, an AI assistant, a website, or a web or mobile app? I handle it end to end and hand you back a clean project: tested, documented, and yours to run.\n\nAutomation and AI: AI assistants that answer the phone, WhatsApp or chat, AI document processing, n8n automations, connecting your tools (Claude and OpenAI APIs).\n\nWebsites and online stores: showcase sites, sites with online booking and payment, Shopify or WooCommerce stores, custom WordPress, bilingual sites. SEO and analytics included.\n\nWeb and mobile apps: MVPs, SaaS, dashboards, back offices, client portals, installable apps (PWA). Login and roles, payments, databases.\n\nTakeover and maintenance: bugs, new features, slowness, upgrades, code left by another provider.\n\nBefore freelancing, 7 years on applications that cannot break: sales tracking for 29,000 points of sale at La Française des Jeux, an invoicing SaaS used in more than 50 countries at Yooz.\n\nHow it works: a clear fixed quote within 24 hours, before any work starts; when it fits, a mockup or a demo before you commit; regular progress updates, so you are never left in the dark; delivery with the code, access, a user guide and documentation. No dependency on me.\n\nReact, Next.js, TypeScript, Node.js, PostgreSQL, Supabase, n8n, Claude and OpenAI APIs, WordPress, Shopify, Vitest, Playwright. Based in Marseille, France: on site around Marseille or remote anywhere. Fluent in French, English and Portuguese.",
+    "bio": "Want a task automated, an AI assistant, a website, or a web or mobile app? I handle it end to end and hand you back a clean project: tested, documented, and yours to run.\n\nAutomation and AI: AI assistants that answer the phone, WhatsApp or chat, AI document processing, n8n automations, connecting your tools (Claude and OpenAI APIs).\n\nWebsites and online stores: showcase sites, sites with online booking and payment, Shopify or WooCommerce stores, custom WordPress, bilingual sites. SEO and analytics included.\n\nWeb and mobile apps: MVPs, SaaS, dashboards, back offices, client portals, installable apps (PWA). Login and roles, payments, databases.\n\nTakeover and maintenance: bugs, new features, slowness, upgrades, code left by another provider.\n\nSeven years of experience on applications that cannot break: sales tracking for 29,000 points of sale at La Française des Jeux, an invoicing SaaS used in more than 50 countries at Yooz.\n\nHow it works: a clear fixed quote within 24 hours, before any work starts; when it fits, a mockup or a demo before you commit; regular progress updates, so you are never left in the dark; delivery with the code, access, a user guide and documentation. No dependency on me.\n\nReact, Next.js, TypeScript, Node.js, PostgreSQL, Supabase, n8n, Claude and OpenAI APIs, WordPress, Shopify, Vitest, Playwright. Based in Marseille, France: on site around Marseille or remote anywhere. Fluent in French, English and Portuguese.",
     "website": "leobello.dev"
   },
   "projects": [

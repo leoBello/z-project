@@ -39,3 +39,30 @@ describe('la section des projets', () => {
     })
   }
 })
+
+/**
+ * Le parcours.
+ *
+ * Il ne montrait que les diplômes : un recruteur qui ouvre « Parcours » cherche
+ * d'abord les postes et les missions.
+ */
+describe('le parcours', () => {
+  for (const locale of LOCALES) {
+    const dict = dictionaries[locale]
+    const [experience, education] = buildSlides('background', dict)
+
+    it(`${locale} : ouvre sur toutes les missions, dans l'ordre du dictionnaire`, () => {
+      expect(experience.title).toBe(dict.ui.background.experience)
+      expect(experience.timeline?.map((entry) => entry.title)).toEqual(
+        dict.experience.map((entry) => entry.company),
+      )
+    })
+
+    it(`${locale} : continue sur les diplômes`, () => {
+      expect(education.title).toBe(dict.ui.background.education)
+      expect(education.timeline?.map((entry) => entry.detail)).toEqual(
+        dict.education.map((entry) => entry.degree),
+      )
+    })
+  }
+})
