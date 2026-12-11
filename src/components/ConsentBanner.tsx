@@ -1,5 +1,6 @@
 import { useI18n } from '../i18n/useI18n'
 import { useConsentStore } from '../store/useConsentStore'
+import { useGameStore } from '../store/useGameStore'
 
 /**
  * Le bandeau de consentement, et la pastille qui permet de revenir dessus.
@@ -11,7 +12,7 @@ import { useConsentStore } from '../store/useConsentStore'
  * tout et n'affichait rien. Il fallait donc soit demander, soit renoncer à
  * Google. On demande.
  *
- * **Quatre décisions de forme, et chacune a sa raison :**
+ * **Cinq décisions de forme, et chacune a sa raison :**
  *
  *  - **il ne paraît qu'une fois le monde chargé.** L'écran de chargement est la
  *    première image du portfolio, celle qui décide si le visiteur reste ; une
@@ -22,6 +23,9 @@ import { useConsentStore } from '../store/useConsentStore'
  *    pas une boîte modale : on peut l'ignorer et jouer, le refus étant l'état
  *    par défaut. Poser un `role="dialog"` ici aurait piégé le clavier d'un
  *    joueur qui n'a rien demandé ;
+ *  - **il s'efface dès qu'un panneau s'ouvre**, et revient quand il se ferme.
+ *    Posé au-dessus de tout, il cachait la moitié d'une fiche sur téléphone —
+ *    et une fiche est ce que le visiteur est venu lire ;
  *  - **les deux boutons ont exactement le même poids visuel.** Refuser doit
  *    être aussi simple qu'accepter — c'est la loi, et c'est aussi la seule
  *    façon de rendre la réponse honnête. Un « Accepter » coloré à côté d'un
@@ -42,9 +46,11 @@ export function ConsentBanner() {
   const reopened = useConsentStore((state) => state.reopened)
   const decide = useConsentStore((state) => state.decide)
   const reopen = useConsentStore((state) => state.reopen)
+  const playing = useGameStore((state) => state.phase === 'playing')
 
-  // Rien tant que la scène n'est pas là : ni bandeau, ni pastille.
-  if (!ready) return null
+  // Rien tant que la scène n'est pas là, ni par-dessus un panneau : ni bandeau,
+  // ni pastille.
+  if (!ready || !playing) return null
 
   if (choice !== null && !reopened) {
     return (
