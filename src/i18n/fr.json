@@ -593,16 +593,16 @@
       "client": "Projet personnel",
       "screenshots": [
         {
-          "src": "/projects/signflow.webp",
-          "caption": "Le brief du matin : les offres du jour au-dessus du seuil, chacune avec son rang, sa correspondance au CV et ce qui l'a fait monter ou descendre."
-        },
-        {
-          "src": "/projects/signflow-2.webp",
-          "caption": "Le détail d'une offre — le jugement de l'IA, puis le rang décomposé ligne par ligne, du CV aux préférences."
+          "src": "/projects/signflow-6.webp",
+          "caption": "Les poids du classement : changer une préférence reclasse le brief en direct, sans repayer un seul jugement."
         },
         {
           "src": "/projects/signflow-3.webp",
           "caption": "Toute la veille : chaque offre jugée, filtrable par étape, télétravail ou contrat, triée par rang."
+        },
+        {
+          "src": "/projects/signflow-2.webp",
+          "caption": "Le détail d'une offre — le jugement de l'IA, puis le rang décomposé ligne par ligne, du CV aux préférences."
         },
         {
           "src": "/projects/signflow-4.webp",
@@ -611,14 +611,6 @@
         {
           "src": "/projects/signflow-5.webp",
           "caption": "Le marché : collecte et jugement jour par jour, la provenance des offres et la répartition des rangs."
-        },
-        {
-          "src": "/projects/signflow-6.webp",
-          "caption": "Les poids du classement : changer une préférence reclasse le brief en direct, sans repayer un seul jugement."
-        },
-        {
-          "src": "/projects/signflow-7.webp",
-          "caption": "Le même brief en thème clair : le produit suit le thème du système."
         }
       ],
       "period": "2026",
