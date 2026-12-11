@@ -3,8 +3,9 @@
   Source de l'image de partage `public/og-image.png` (1200 × 630).
 
   Même identité que les bannières Codeur et LinkedIn (graphite quadrillé, ambre,
-  terminal « production »), pour que le lien partagé et les profils se lisent
-  comme la même personne. Le terminal ne cite que des réalisations réelles.
+  terminal), pour que le lien partagé et les profils se lisent comme la même
+  personne. Le terminal dit comment se passe un projet, et rien de daté : une
+  liste de réalisations « en ligne » ou « en test » vieillirait mal.
 
   Régénérer après modification (les polices viennent de Google Fonts) :
 
@@ -61,7 +62,7 @@
   .ligne { display: flex; }
   .ligne b { width: 26px; font: 600 18px/2.05 'Geist', sans-serif; }
   .ligne span:last-child { margin-left: auto; }
-  .p { color: #6b7482; } .ok { color: #4fcf8f; } .test { color: #f2a93b; }
+  .p { color: #6b7482; } .ok { color: #4fcf8f; }
 </style>
 </head>
 <body>
@@ -72,14 +73,13 @@
     <div class="puces"><span class="puce site">leobello.dev</span><span class="puce">Freelance · Marseille</span></div>
   </div>
   <div class="carte">
-    <div class="barre"><i></i><i></i><i></i><span>production</span></div>
+    <div class="barre"><i></i><i></i><i></i><span>votre-projet</span></div>
     <div class="lignes">
-      <div><span class="p">~/leo $</span> git push production</div>
-      <div class="ligne"><b class="ok">✓</b><span>BeyondParis Escape</span><span class="ok">en ligne</span></div>
-      <div class="ligne"><b class="ok">✓</b><span>Vignerons du Var</span><span class="ok">en ligne</span></div>
-      <div class="ligne"><b class="ok">✓</b><span>Lettres de famille</span><span class="ok">livré</span></div>
-      <div class="ligne"><b class="test">•</b><span>Assistant IA</span><span class="test">en test</span></div>
-      <div class="ligne"><b class="ok">✓</b><span>leobello.dev</span><span class="ok">en ligne</span></div>
+      <div><span class="p">~/leo $</span> npm run votre-projet</div>
+      <div class="ligne"><b class="ok">✓</b><span>Devis clair</span><span class="ok">sous 24 h</span></div>
+      <div class="ligne"><b class="ok">✓</b><span>Suivi</span><span class="ok">régulier</span></div>
+      <div class="ligne"><b class="ok">✓</b><span>Livraison</span><span class="ok">testée, documentée</span></div>
+      <div class="ligne"><b class="ok">✓</b><span>Code et accès</span><span class="ok">à vous</span></div>
     </div>
   </div>
 </body>
