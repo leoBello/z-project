@@ -51,6 +51,7 @@ export function SlideFigure({
   }
 
   const photo = photos[current]
+  const whole = photo.fit === 'contain'
   // Une seule photo : ni chevrons ni pellicule. Des contrôles de navigation
   // devant un contenu unique ne font que poser la question de ce qu'ils sont
   // censés faire — la même règle qu'au pied du panneau.
@@ -72,8 +73,25 @@ export function SlideFigure({
           aria-label={dict.ui.portfolio.photoOpen}
           onClick={onOpen}
         >
+          {/*
+            Une image montrée en entier laisse des bandes dans le cadre 4:3. Les
+            remplir d'un aplat sombre détacherait une maquette au fond crème
+            comme une diapositive mal cadrée ; les remplir de la même image,
+            floutée et agrandie, prolonge son propre fond. Même fichier, donc
+            aucun octet de plus : le navigateur ne le télécharge qu'une fois.
+          */}
+          {whole && (
+            <img
+              className="portfolio__shot-backdrop"
+              src={photo.src}
+              alt=""
+              aria-hidden="true"
+              loading="lazy"
+              decoding="async"
+            />
+          )}
           <img
-            className="portfolio__shot"
+            className={whole ? 'portfolio__shot portfolio__shot--whole' : 'portfolio__shot'}
             src={photo.src}
             alt={photo.caption}
             loading="lazy"

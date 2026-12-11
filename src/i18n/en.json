@@ -236,13 +236,14 @@
       "linkedin": "LinkedIn",
       "github": "GitHub",
       "malt": "Malt profile",
-      "intro": "Based in {location}. Open to front-end and full-stack work."
+      "codeur": "Codeur profile",
+      "intro": "Based in {location}: on site around Marseille or remote anywhere. A clear fixed quote within 24 hours."
     },
     "portfolio": {
       "previous": "Previous",
       "next": "Next",
       "close": "Close",
-      "personalProject": "Personal project",
+      "visitSite": "Visit the live site",
       "position": "{current} of {total}",
       "photoPrevious": "Previous photo",
       "photoNext": "Next photo",
@@ -392,16 +393,158 @@
   },
   "about": {
     "name": "Léo Bello",
-    "title": "Full-Stack Developer — React, Next.js, TypeScript, PostgreSQL",
+    "title": "Web & AI developer in Marseille: automation, websites, web and mobile apps",
+    "tagline": "AI automation and assistants, websites, web and mobile apps, from mockup to launch. 7 years of experience (FDJ, Yooz). Delivered tested and documented, and you stay in control.",
     "location": "Marseille, Provence-Alpes-Côte d'Azur, France",
-    "bio": "Full-stack developer, seven years spent on applications that are not allowed to break: sales performance tracking across 29,000 points of sale for La Française des Jeux, an invoicing SaaS used in more than fifty countries, a rental management application written from scratch in TDD. I take a product from the interface down to the database, or I pick up an existing one — its debt, its overdue upgrades, its slowness — and ship it tested, documented, and ready for the next developer to take over.\n\nWhat I build: dashboards, back-offices, customer portals, MVPs. On the interface side, React, Next.js, and TypeScript — component architecture, state management, complex forms, rendering kept under control performance-wise. On the server side, REST APIs in Node.js and Next.js over a PostgreSQL or Supabase data model thought through before it is written, and everything around it: authentication and roles, OAuth 2.0 and SSO, payments, third-party integrations, event-driven architectures when the load calls for them, continuous deployment. And AI when it serves the product rather than the pitch: LLM API integration under a strict schema, assistants over business data, tool-calling agents.\n\nWhat holds it all together comes down to a few things: tests written before the code and more than 80% coverage sustained over time, well-argued code reviews, CI/CD pipelines that replay the suite before every release, a demo every week rather than a grand reveal at the end. Prospeo and SignFlow — two products scoped, built, secured, and shipped single-handedly — are the fullest expression of that.",
+    "bio": "Want a task automated, an AI assistant, a website, or a web or mobile app? I handle it end to end and hand you back a clean project: tested, documented, and yours to run.\n\nAutomation and AI: AI assistants that answer the phone, WhatsApp or chat, AI document processing, n8n automations, connecting your tools (Claude and OpenAI APIs).\n\nWebsites and online stores: showcase sites, sites with online booking and payment, Shopify or WooCommerce stores, custom WordPress, bilingual sites. SEO and analytics included.\n\nWeb and mobile apps: MVPs, SaaS, dashboards, back offices, client portals, installable apps (PWA). Login and roles, payments, databases.\n\nTakeover and maintenance: bugs, new features, slowness, upgrades, code left by another provider.\n\nBefore freelancing, 7 years on applications that cannot break: sales tracking for 29,000 points of sale at La Française des Jeux, an invoicing SaaS used in more than 50 countries at Yooz.\n\nHow it works: a clear fixed quote within 24 hours, before any work starts; when it fits, a mockup or a demo before you commit; regular progress updates, so you are never left in the dark; delivery with the code, access, a user guide and documentation. No dependency on me.\n\nReact, Next.js, TypeScript, Node.js, PostgreSQL, Supabase, n8n, Claude and OpenAI APIs, WordPress, Shopify, Vitest, Playwright. Based in Marseille, France: on site around Marseille or remote anywhere. Fluent in French, English and Portuguese.",
     "website": "leobello.dev"
   },
   "projects": [
     {
+      "id": "assistant-ia-agence",
+      "name": "AI sales assistant",
+      "tagline": "Calls, calendar and quotes for tradespeople",
+      "pitch": "AI assistant that answers the phone for tradespeople, books appointments and follows up on quotes, with a multi-company control centre for the agency.",
+      "client": "AI automation agency, Marseille",
+      "screenshots": [
+        {
+          "src": "/projects/assistant-ia-agence.webp",
+          "caption": "The agency's workspace on desktop: time saved by its clients, the assistant running at each of them and a rollout in progress. On the phone, the page where a prospect tries a tradesperson's assistant. Names are fictitious.",
+          "fit": "contain"
+        }
+      ],
+      "period": "2026",
+      "summary": "A Marseille AI automation agency sells tradespeople and small businesses an assistant that never lets a customer slip away. I am its technical partner: I design and build the whole product.",
+      "approach": "When the tradesperson is on site, the assistant picks up, understands the request and writes it down. It offers a free slot or a call-back straight in their calendar, prepares quotes and invoices, then follows up unanswered quotes by text message. Every call is summarised in a clear workspace, on desktop and on mobile.",
+      "outcome": "For the agency, a multi-company control centre: each client has isolated data, its own access and settings, and the agency follows every client from a single screen. A prototype in trial with two pilot businesses, covered by 232 end-to-end test scenarios.",
+      "tags": ["React", "TypeScript", "Node.js", "PostgreSQL", "Multi-tenant", "Voice agent", "Claude API", "Docker"]
+    },
+    {
+      "id": "studio-agents",
+      "name": "AI agent studio",
+      "tagline": "An AI assistant in five minutes",
+      "pitch": "Demo that builds a business's own AI assistant in minutes, able to answer its customers and book appointments.",
+      "client": "Personal project, demo",
+      "screenshots": [
+        {
+          "src": "/projects/studio-agents.webp",
+          "caption": "The back office in dark mode: the conversation with the assistant, the customer record filling in live and the week's calendar. On the phone, the assistant offers the free slots. Names are fictitious.",
+          "fit": "contain"
+        }
+      ],
+      "period": "2026",
+      "summary": "A demo I let tradespeople and small businesses try: in a few minutes they watch their own AI assistant come to life, under their name, and test it the way one of their customers would.",
+      "approach": "The assistant is built from the business's website, or from five questions if it has none: services, prices, opening hours, area, tone. Visitors write to it or send a voice message, as on WhatsApp; it answers with the company's own information, offers the week's free slots and books directly. The owner watches the back office fill up live, then installs the app on their phone.",
+      "outcome": "A useful AI assistant comes down to a few things done well: it only answers with what the business taught it, it can say when it does not know, and it leads to a concrete action, here an appointment. The names shown in the image are fictitious.",
+      "tags": ["React", "TypeScript", "PWA", "Claude API", "Voice messages", "TDD", "Design system", "Light and dark themes"]
+    },
+    {
+      "id": "lettres-de-famille",
+      "name": "Family letters",
+      "tagline": "From handwritten letters to a book",
+      "pitch": "1,876 photos of handwritten letters transcribed by AI, then turned into a book.",
+      "client": "Private client",
+      "screenshots": [
+        {
+          "src": "/projects/lettres-de-famille.webp",
+          "caption": "A transcribed letter: the photo of the original with its magnifier, the proofread text beside it with one word flagged for checking, and the book made from it. Names and letter are fictitious.",
+          "fit": "contain"
+        }
+      ],
+      "period": "2026",
+      "summary": "Nearly 500 handwritten letters from the 1940s, kept by a family. My client wanted to be able to read them, then turn them into a book. I designed the private tool that does both, with no technical knowledge needed.",
+      "approach": "1,876 photos transcribed by AI, shown next to the original, with a magnifier to go back to the period handwriting. Uncertain words are highlighted: the AI suggests a correction, my client accepts or rejects it. Search, read-aloud, notes and page reordering make proofreading easy; then comes the book, one edition for the family and one for the public, in 14 chapters, with a cover, a photo section, and Word and PDF export.",
+      "outcome": "AI can process a large volume of documents without deciding for its user: it does the long work, flags what it is unsure about and leaves the last word to a human. Out of respect for the family, the names, letter and book shown in the image are fictitious.",
+      "tags": ["React 19", "TypeScript", "Vite", "Cloudflare Workers", "AI transcription", "PDF and Word export", "Vitest", "Playwright"]
+    },
+    {
+      "id": "beyondparis-escape",
+      "name": "BeyondParis Escape",
+      "tagline": "Bilingual website with online booking",
+      "pitch": "Bilingual website with online booking and deposits, run by the client alone.",
+      "client": "BeyondParis Escape",
+      "website": "https://beyondparisescape.com",
+      "screenshots": [
+        {
+          "src": "/projects/beyondparis-escape.webp",
+          "caption": "The French home page on desktop and, on the phone, the first of the three booking steps: picking a day in the calendar.",
+          "fit": "contain"
+        }
+      ],
+      "period": "2026",
+      "summary": "BeyondParis Escape offers private day trips from Paris, between royal châteaux and charming villages. It needed a website in French and English that lives up to the experience and takes bookings and deposits without anyone stepping in.",
+      "approach": "Travellers book in three steps: they choose their escape, date and options, then pay a 30% deposit by card. One calendar for every escape, so a date is never booked twice; a price worked out from the number of travellers, seasonal options and château tickets; automatic emails in their language and a ready-written WhatsApp message to organise the day.",
+      "outcome": "An elegant website that is also a real sales tool: design, calendar, payment and emails form a single chain, delivered live and documented. The client manages bookings, prices and closed dates alone, with a user guide written for them.",
+      "tags": ["WordPress", "Custom theme", "PHP 8", "PHPUnit", "REST API", "Stripe", "Polylang", "Structured data"]
+    },
+    {
+      "id": "saisoneo",
+      "name": "Saisoneo",
+      "tagline": "Vacation rental management and guest portal",
+      "pitch": "Vacation rental management app and guest portal.",
+      "client": "Saisoneo",
+      "mission": "saisoneo",
+      "screenshots": [
+        {
+          "src": "/projects/saisoneo-cockpit.webp",
+          "caption": "The concierge company's dashboard on desktop and on mobile: what needs handling, by urgency, and the day's arrivals and departures.",
+          "fit": "contain"
+        },
+        {
+          "src": "/projects/saisoneo-guest.webp",
+          "caption": "Saisoneo Guest on the phone: the stay and the paperwork before arrival, services to order, and messaging with the concierge.",
+          "fit": "contain"
+        },
+        {
+          "src": "/projects/saisoneo.webp",
+          "caption": "The morning dashboard: urgent items ranked by severity, then today's arrivals and departures with the status of each file."
+        },
+        {
+          "src": "/projects/saisoneo-2.webp",
+          "caption": "A stay's file — missing documents per guest, deposit and payments, and a log where nothing is ever erased."
+        },
+        {
+          "src": "/projects/saisoneo-3.webp",
+          "caption": "The weekly schedule: stays by channel, assigned cleanings, and turnovers with nobody on them flagged up front."
+        },
+        {
+          "src": "/projects/saisoneo-4.webp",
+          "caption": "The same dashboard in dark mode: the product follows the system theme."
+        }
+      ],
+      "period": "2026",
+      "summary": "A SaaS platform for vacation rental management, built for concierge companies, agencies, campsites and holiday residences, from scratch, from requirements to production. For the professional, a dashboard that ranks urgent items and tracks stays, files, deposits and the schedule. For the guest, Saisoneo Guest: a personal link for each stay, with no account and no app to install.",
+      "approach": "The guest portal gathers the whole stay: welcome book, arrival details, police form and ID documents for each guest, deposit, paid services and messaging with the concierge, in each professional's colours, in French and English. Bookings synced by iCal (Airbnb, Booking, Abritel), online payments and deposits, SharePoint and Yousign integrations, OAuth 2.0 / SSO sign-in.",
+      "outcome": "A modular architecture in a TypeScript monorepo, an end-to-end typed API, PostgreSQL (Supabase) with strict isolation between clients, an installable, accessible app (PWA) with light and dark themes. Built with TDD, documented, continuously deployed and hosted in France.",
+      "tags": ["React", "Next.js", "TypeScript", "Supabase", "PostgreSQL", "PWA", "Hono", "oRPC", "Zod", "TDD", "OAuth 2.0", "CI/CD"]
+    },
+    {
+      "id": "vignerons-du-var",
+      "name": "Var winegrowers",
+      "tagline": "Wine tourism experiences landing page",
+      "pitch": "Bilingual landing page for winery visits and tastings, updated by the winemakers themselves.",
+      "client": "Bleu Tomate, communication agency",
+      "website": "https://passezaudomaine.vigneron-independant-var.com",
+      "mission": "bleu-tomate",
+      "screenshots": [
+        {
+          "src": "/projects/vignerons-du-var.webp",
+          "caption": "The \"Passez au domaine !\" home page on desktop and mobile, with the quiz button that steers visitors towards the wine estates that suit them.",
+          "fit": "contain"
+        }
+      ],
+      "period": "2025 — 2026",
+      "summary": "For Bleu Tomate, a Marseille communication agency, I have been running the \"Passez au domaine !\" landing page of the Vignerons Indépendants Var-Alpes-Corse since 2025: a French and English site that helps visitors find wine estates and experiences near them.",
+      "approach": "A quiz suggests the estates that match each visitor. Tours, tastings and events can be filtered by theme, with the date on every card, and distances are shown from the visitor's location. Winegrowers fill in a Google form: the site updates itself, with no one stepping in.",
+      "outcome": "A site its users keep up to date themselves, delivered end to end as the agency's sole technical contact: scoping, mockups, development, launch and follow-up, with continuous deployment and automated user-journey tests.",
+      "tags": ["React", "TypeScript", "Vite", "Firebase", "Cloud Functions", "Google Apps Script", "Google Forms and Sheets", "CI/CD"]
+    },
+    {
       "id": "prospeo",
       "name": "Prospeo",
       "tagline": "End-to-end automated prospecting",
+      "pitch": "Platform that finds tradespeople without a website, builds one and puts it online.",
+      "client": "Personal project",
       "screenshots": [
         {
           "src": "/projects/prospeo.webp",
@@ -446,6 +589,8 @@
       "id": "signflow",
       "name": "SignFlow",
       "tagline": "Job-listing watch, sorted by AI",
+      "pitch": "Job-offer watch that merges four sources and ranks every offer with AI.",
+      "client": "Personal project",
       "screenshots": [
         {
           "src": "/projects/signflow.webp",
@@ -488,24 +633,6 @@
       "id": "saisoneo",
       "featured": true,
       "company": "Saisoneo",
-      "screenshots": [
-        {
-          "src": "/projects/saisoneo.webp",
-          "caption": "The morning dashboard: urgent items ranked by severity, then today's arrivals and departures with the status of each file."
-        },
-        {
-          "src": "/projects/saisoneo-2.webp",
-          "caption": "A stay's file — missing documents per guest, deposit and payments, and a log where nothing is ever erased."
-        },
-        {
-          "src": "/projects/saisoneo-3.webp",
-          "caption": "The weekly schedule: stays by channel, assigned cleanings, and turnovers with nobody on them flagged up front."
-        },
-        {
-          "src": "/projects/saisoneo-4.webp",
-          "caption": "The same dashboard in dark mode: the product follows the system theme."
-        }
-      ],
       "role": "Full-Stack Developer React / Next.js — built from scratch, freelance",
       "period": "February 2026 — Present",
       "location": "Marseille · Remote",
@@ -526,10 +653,17 @@
       "id": "sopra-steria",
       "featured": true,
       "company": "Française des Jeux / Sopra Steria",
+      "screenshots": [
+        {
+          "src": "/projects/fdj.webp",
+          "caption": "The mission in figures: 29,000 points of sale tracked across France, more than 80% test coverage, a five-person SAFe Agile team.",
+          "fit": "contain"
+        }
+      ],
       "role": "Full-Stack Developer React / TypeScript — high-volume application, permanent contract",
       "period": "November 2023 — April 2025",
       "location": "Aix-en-Provence, Provence-Alpes-Côte d'Azur, France",
-      "description": "A sales performance dashboard for La Française des Jeux: the performance metrics of nearly 29,000 points of sale across France, served continuously to field teams.\n\nComplex features in React, TypeScript, and Redux Toolkit over large data volumes, within a five-person Agile team — two developers, a tech lead, a QA — running SAFe, with PI Plannings alongside design and the Product Manager.\n\nOver eighteen months, quality was a production constraint rather than an intention: test coverage held around 80% (Jest, React Testing Library), code reviews, cross-testing between developers, and feature estimation.",
+      "description": "A sales performance dashboard for La Française des Jeux: the performance metrics of nearly 29,000 points of sale across France, served continuously to field teams.\n\nComplex features in React, TypeScript, and Redux Toolkit over large data volumes, within a five-person Agile team — three developers, a tech lead, a QA — running SAFe, with PI Plannings alongside design and the Product Manager.\n\nOver eighteen months, quality was a production constraint rather than an intention: test coverage held around 80% (Jest, React Testing Library), code reviews, cross-testing between developers, and feature estimation.",
       "tags": ["React", "TypeScript", "Redux Toolkit", "Jest", "React Testing Library", "SAFe", "Agile"]
     },
     {
@@ -546,6 +680,13 @@
       "id": "yooz",
       "featured": true,
       "company": "Yooz",
+      "screenshots": [
+        {
+          "src": "/projects/yooz.webp",
+          "caption": "The mission in figures: a platform used in more than 50 countries, tailor-made approval workflows, a React, Node.js and PostgreSQL stack.",
+          "fit": "contain"
+        }
+      ],
       "role": "Full-Stack Developer React / Node.js — international SaaS platform, freelance",
       "period": "May 2022 — May 2023",
       "location": "Aimargues, Occitanie, France",
@@ -619,7 +760,8 @@
   "contact": {
     "email": "leobello.wd@gmail.com",
     "linkedin": "https://www.linkedin.com/in/leobellolinkedurl",
-    "github": "https://github.com/leoBello/",
+    "github": "https://github.com/leoBello",
+    "codeur": "https://www.codeur.com/-leobu3br",
     "malt": "https://www.malt.fr/profile/leobwebdev",
     "website": "leobello.dev",
     "location": "Marseille, France"
