@@ -593,16 +593,16 @@
       "client": "Personal project",
       "screenshots": [
         {
-          "src": "/projects/signflow.webp",
-          "caption": "The morning brief: today's offers above the threshold, each with its rank, its CV match and what pushed it up or down."
-        },
-        {
-          "src": "/projects/signflow-2.webp",
-          "caption": "An offer's detail — the AI's judgement, then the rank broken down line by line, from the CV to the preferences."
+          "src": "/projects/signflow-6.webp",
+          "caption": "Ranking weights: changing a preference re-ranks the brief live, without paying for a single judgement again."
         },
         {
           "src": "/projects/signflow-3.webp",
           "caption": "The whole watch: every judged offer, filterable by stage, remote policy or contract, sorted by rank."
+        },
+        {
+          "src": "/projects/signflow-2.webp",
+          "caption": "An offer's detail — the AI's judgement, then the rank broken down line by line, from the CV to the preferences."
         },
         {
           "src": "/projects/signflow-4.webp",
@@ -611,14 +611,6 @@
         {
           "src": "/projects/signflow-5.webp",
           "caption": "The market: collection and judgement day by day, where offers come from and how ranks are spread."
-        },
-        {
-          "src": "/projects/signflow-6.webp",
-          "caption": "Ranking weights: changing a preference re-ranks the brief live, without paying for a single judgement again."
-        },
-        {
-          "src": "/projects/signflow-7.webp",
-          "caption": "The same brief in light mode: the product follows the system theme."
         }
       ],
       "period": "2026",
