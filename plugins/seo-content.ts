@@ -369,7 +369,7 @@ function faqFr(dict: Dict) {
         `Un portfolio interactif : un mini-monde 3D à explorer dans le navigateur, développé ` +
         `en React, TypeScript et Three.js (React Three Fiber), avec la physique Rapier. Des ` +
         `monuments y ouvrent les sections du portfolio — présentation, compétences, parcours, ` +
-        `projets et contact. La page ${SITE_URL}/profil/ en donne la version texte.`,
+        `projets et contact.`,
     },
   ]
 }
@@ -419,8 +419,7 @@ function faqEn(dict: Dict) {
       answer:
         `An interactive portfolio: a small 3D world to explore in the browser, built with ` +
         `React, TypeScript and Three.js (React Three Fiber), with Rapier physics. Monuments ` +
-        `open the portfolio sections — about, skills, background, projects and contact. ` +
-        `${SITE_URL}/en/profile/ is the text version.`,
+        `open the portfolio sections — about, skills, background, projects and contact.`,
     },
   ]
 }
@@ -741,8 +740,6 @@ export function buildHomeContent(dict: Dict): string {
     `<section><h2>${esc(copy.headings.projects)}</h2>${projectListHtml(dict, 'fr')}</section>` +
     `<section><h2>${esc(copy.headings.experience)}</h2>${experienceListHtml(dict)}</section>` +
     `<section><h2>${esc(copy.headings.contact)}</h2>${contactHtml(dict, copy)}</section>` +
-    `<p><a href="/${copy.path}">${esc(copy.labels.textVersion)}</a> · ` +
-    `<a href="/${COPY.en.path}" hreflang="en">${esc(COPY.en.labels.textVersion)}</a></p>` +
     `<p class="seo-content__noscript"><small>${esc(copy.labels.noScript)}</small></p>` +
     `</main></div>`
   )
@@ -986,7 +983,7 @@ export function buildProjectPage(
     }) +
     `<body>\n<main>\n` +
     `<nav class="crumbs" aria-label="${esc(copy.labels.breadcrumb)}"><a href="/">${esc(dict.about.name)}</a> › ` +
-    `<a href="/${copy.path}">${esc(copy.headings.projects)}</a> › ${esc(project.name)}</nav>` +
+    `${esc(project.name)}</nav>` +
     `<header><h1>${esc(project.name)} — ${esc(project.tagline)}</h1>` +
     `<p>${esc(copy.labels.client)}${copy.labels.colon}${esc(project.client)} · ${esc(project.period)}</p></header>` +
     `<p class="lede">${esc(project.pitch)}<br />` +
@@ -999,8 +996,7 @@ export function buildProjectPage(
     website +
     `<section><h2>${esc(copy.labels.otherProjects)}</h2><ul>${others}</ul></section>` +
     `<section><h2>${esc(copy.headings.contact)}</h2>${contactHtml(dict, copy)}</section>` +
-    `<footer><p><a href="/">${esc(copy.lede.game)}</a> · ` +
-    `<a href="/${copy.path}">${esc(copy.labels.textVersion)}</a></p></footer>` +
+    `<footer><p><a href="/">${esc(copy.lede.game)}</a></p></footer>` +
     `</main>\n</body>\n</html>\n`
   )
 }
@@ -1037,8 +1033,6 @@ export function buildSitemap(dict: Dict): string {
 
   const pages = [
     entry(`${SITE_URL}/`, '1.0'),
-    entry(profileUrl('fr'), '0.9', profileUrl),
-    entry(profileUrl('en'), '0.8', profileUrl),
     ...dict.projects.flatMap((project) => {
       const pair = (locale: Locale) => projectUrl(locale, project.id)
       return [entry(pair('fr'), '0.8', pair), entry(pair('en'), '0.7', pair)]
@@ -1112,8 +1106,6 @@ export function buildLlmsTxt(dicts: Dicts): string {
     '',
     '## Pages',
     '',
-    `- [Profile (English)](${profileUrl('en')}): full text profile — services, work, skills, experience, contact.`,
-    `- [Profil (français)](${profileUrl('fr')}): the same profile in French.`,
     `- [Full details for language models](${SITE_URL}/llms-full.txt): every project described in full.`,
     `- [Interactive portfolio](${SITE_URL}/): the portfolio as an explorable 3D world (needs JavaScript and WebGL).`,
     '',
@@ -1241,9 +1233,9 @@ function personNode(dict: Dict, locale: Locale) {
     jobTitle: about.title,
     description: intro(dict),
     url: SITE_URL,
-    // La page profil est la référence canonique de l'entité : c'est elle qu'un
-    // robot peut lire en entier, pas la scène WebGL.
-    mainEntityOfPage: { '@id': `${profileUrl(locale)}#profilepage` },
+    // L'accueil est la référence de l'entité : son texte est dans la page, à
+    // côté du jeu. Les anciennes pages profil y renvoient (voir vercel.json).
+    mainEntityOfPage: { '@id': `${SITE_URL}/#webpage` },
     image: `${SITE_URL}/og-image.png`,
     email: `mailto:${contact.email}`,
     address: {
@@ -1508,8 +1500,7 @@ export function buildProjectJsonLd(dict: Dict, locale: Locale, project: Project)
       '@id': `${url}#breadcrumb`,
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: dict.about.name, item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: copy.headings.projects, item: profileUrl(locale) },
-        { '@type': 'ListItem', position: 3, name: project.name, item: url },
+        { '@type': 'ListItem', position: 2, name: project.name, item: url },
       ],
     },
     projectNode(project, locale),
