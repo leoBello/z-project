@@ -146,11 +146,13 @@ export function seo(): Plugin {
           throw new Error('seo : point d’insertion du contenu de l’accueil introuvable dans index.html')
         }
 
+        // Des fonctions et non des chaînes : `replace` donne un sens à `$&` dans
+        // une chaîne de remplacement, et ces textes sont du contenu rédigé.
         return html
-          .replace(entry, `${buildHomeContent(dict)}\n    ${entry}`)
+          .replace(entry, () => `${buildHomeContent(dict)}\n    ${entry}`)
           .replace(
             '</head>',
-            `    <script type="application/ld+json">${jsonLd}</script>\n  </head>`,
+            () => `    <script type="application/ld+json">${jsonLd}</script>\n  </head>`,
           )
       },
     },

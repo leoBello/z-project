@@ -175,6 +175,8 @@ interface Copy {
   /** Chapô de la page profil, avec ses liens sortants. */
   lede: { prefix: string; game: string; separator: string; malt: string }
   labels: {
+    /** Entre un libellé et sa valeur : l'espace avant le deux-points est française. */
+    colon: string
     technologies: string
     email: string
     maltProfile: string
@@ -337,7 +339,7 @@ function faqFr(dict: Dict) {
       answer: SERVICES_FR.map((service) => `${service.name} : ${service.description}`).join(' '),
     },
     {
-      question: `Quelles réalisations ${about.name} a-t-il livrées ?`,
+      question: `Quels projets ${about.name} a-t-il réalisés ?`,
       answer: dict.projects
         .map((project) => `${project.name} (${project.client}) : ${project.pitch}`)
         .join(' '),
@@ -389,7 +391,7 @@ function faqEn(dict: Dict) {
       answer: SERVICES_EN.map((service) => `${service.name}: ${service.description}`).join(' '),
     },
     {
-      question: `What has ${about.name} delivered?`,
+      question: `What has ${about.name} built?`,
       answer: dict.projects
         .map((project) => `${project.name} (${project.client}): ${project.pitch}`)
         .join(' '),
@@ -455,6 +457,7 @@ const COPY: Record<Locale, Copy> = {
       malt: 'voir le profil Malt',
     },
     labels: {
+      colon: ' : ',
       technologies: 'Technologies',
       email: 'E-mail',
       maltProfile: 'Malt (profil freelance)',
@@ -503,6 +506,7 @@ const COPY: Record<Locale, Copy> = {
       malt: 'see the Malt profile',
     },
     labels: {
+      colon: ': ',
       technologies: 'Technologies',
       email: 'Email',
       maltProfile: 'Malt (freelance profile)',
@@ -617,7 +621,7 @@ function projectsHtml(dict: Dict, copy: Copy, locale: Locale): string {
         `<p>${esc(project.summary)}</p>` +
         `<p>${esc(project.approach)}</p>` +
         `<p>${esc(project.outcome)}</p>` +
-        `<p>${esc(copy.labels.technologies)} : ${tags}.</p></article>`
+        `<p>${esc(copy.labels.technologies)}${copy.labels.colon}${tags}.</p></article>`
       )
     })
     .join('')
@@ -694,11 +698,11 @@ function contactHtml(dict: Dict, copy: Copy): string {
 
   return (
     '<ul>' +
-    `<li>${esc(copy.labels.email)} : <a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></li>` +
-    `<li>${esc(copy.labels.maltProfile)} : ${external(contact.malt, contact.malt)}</li>` +
-    `<li>${esc(copy.labels.codeurProfile)} : ${external(contact.codeur, contact.codeur)}</li>` +
-    `<li>LinkedIn : ${external(contact.linkedin, contact.linkedin)}</li>` +
-    `<li>GitHub : ${external(contact.github, contact.github)}</li>` +
+    `<li>${esc(copy.labels.email)}${copy.labels.colon}<a href="mailto:${esc(contact.email)}">${esc(contact.email)}</a></li>` +
+    `<li>${esc(copy.labels.maltProfile)}${copy.labels.colon}${external(contact.malt, contact.malt)}</li>` +
+    `<li>${esc(copy.labels.codeurProfile)}${copy.labels.colon}${external(contact.codeur, contact.codeur)}</li>` +
+    `<li>LinkedIn${copy.labels.colon}${external(contact.linkedin, contact.linkedin)}</li>` +
+    `<li>GitHub${copy.labels.colon}${external(contact.github, contact.github)}</li>` +
     '</ul>'
   )
 }
@@ -936,6 +940,9 @@ export function buildProjectPage(
   const copy = COPY[locale]
   const twin = COPY[other(locale)]
   const first = project.screenshots[0]
+  // Sans image de partage à elle, la page prend celle du site : la légende de
+  // sa capture décrirait alors une autre image.
+  const ownImage = project.id in SHARE_IMAGES
 
   const figures = project.screenshots
     .map(
@@ -949,7 +956,7 @@ export function buildProjectPage(
     .join('')
 
   const website = project.website
-    ? `<p><a href="${esc(project.website)}" rel="noopener" target="_blank">${esc(dict.ui.portfolio.visitSite)} : ${esc(host(project.website))}</a></p>`
+    ? `<p><a href="${esc(project.website)}" rel="noopener" target="_blank">${esc(dict.ui.portfolio.visitSite)}${copy.labels.colon}${esc(host(project.website))}</a></p>`
     : ''
 
   const others = dict.projects
@@ -973,7 +980,7 @@ export function buildProjectPage(
       twin: (candidate) => projectUrl(candidate, project.id),
       ogType: 'article',
       image: shareImage(project),
-      imageAlt: first ? first.caption : project.name,
+      imageAlt: ownImage && first ? first.caption : `${dict.about.name} — ${dict.about.title}`,
       jsonLd,
       tracking,
     }) +
@@ -981,7 +988,7 @@ export function buildProjectPage(
     `<nav class="crumbs" aria-label="${esc(copy.labels.breadcrumb)}"><a href="/">${esc(dict.about.name)}</a> › ` +
     `<a href="/${copy.path}">${esc(copy.headings.projects)}</a> › ${esc(project.name)}</nav>` +
     `<header><h1>${esc(project.name)} — ${esc(project.tagline)}</h1>` +
-    `<p>${esc(copy.labels.client)} : ${esc(project.client)} · ${esc(project.period)}</p></header>` +
+    `<p>${esc(copy.labels.client)}${copy.labels.colon}${esc(project.client)} · ${esc(project.period)}</p></header>` +
     `<p class="lede">${esc(project.pitch)}<br />` +
     `<a href="/${projectPath(other(locale), project.id)}" hreflang="${twin.htmlLang}">${esc(copy.labels.otherLanguage)}</a></p>` +
     figures +
@@ -1263,7 +1270,7 @@ function personNode(dict: Dict, locale: Locale) {
     // Son activité freelance, et non la mission la plus récente : annoncer un
     // client comme employeur ferait passer Léo pour indisponible.
     worksFor: { '@id': BUSINESS_ID },
-    makesOffer: { '@id': `${SITE_URL}/#services` },
+    hasOfferCatalog: { '@id': `${SITE_URL}/#offers` },
   }
 }
 
@@ -1297,7 +1304,7 @@ function businessNode(dict: Dict) {
     areaServed: AREA_SERVED,
     knowsLanguage: ['fr', 'en', 'pt'],
     sameAs: [contact.malt, contact.codeur],
-    makesOffer: { '@id': `${SITE_URL}/#services` },
+    hasOfferCatalog: { '@id': `${SITE_URL}/#offers` },
   }
 }
 
@@ -1372,6 +1379,7 @@ function serviceNode(dict: Dict, locale: Locale) {
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
+      '@id': `${SITE_URL}/#offers`,
       name: COPY[locale].headings.services,
       itemListElement: COPY[locale].services.map((service) => ({
         '@type': 'Offer',

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { unlock } from './audio/sfx'
+import { leaveTextPanelOnEscape } from './textPanel'
 
 /**
  * Déverrouillage de l'audio au premier geste du visiteur.
@@ -16,6 +17,8 @@ import { unlock } from './audio/sfx'
 for (const type of ['pointerdown', 'keydown', 'touchstart'] as const) {
   window.addEventListener(type, unlock, { passive: true })
 }
+
+leaveTextPanelOnEscape()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

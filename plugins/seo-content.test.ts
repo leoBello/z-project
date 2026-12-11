@@ -140,6 +140,21 @@ describe('les données structurées', () => {
 })
 
 describe('les pages de réalisation', () => {
+  it("ne décrivent pas l'image du site avec la légende d'une capture", () => {
+    const project = fr.projects.find((candidate) => candidate.id === 'prospeo')!
+    const html = buildProjectPage(fr, 'fr', project, '{}', '')
+    expect(html).toContain(`og:image" content="${SITE_URL}/og-image.png"`)
+    const alt = html.match(/og:image:alt" content="([^"]*)"/)![1]
+    expect(alt).toContain(fr.about.name)
+  })
+
+  it("ponctuent l'anglais à l'anglaise", () => {
+    for (const project of dicts.en.projects) {
+      const body = buildProjectPage(dicts.en, 'en', project, '{}', '').split('<body>')[1]
+      expect(body, project.id).not.toContain(' : ')
+    }
+  })
+
   it('se citent dans les deux langues et déclarent leur adresse canonique', () => {
     const project = fr.projects[0]
     const html = buildProjectPage(fr, 'fr', project, '{}', '')

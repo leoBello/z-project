@@ -179,7 +179,7 @@ function rawSlides(section: PortfolioSection, dict: Dictionary): PortfolioSlide[
           motif: 'lattice',
           title: dict.about.name,
           meta: `${dict.about.title} · ${dict.about.location}`,
-          // La biographie est rédigée en deux blocs séparés par une ligne vide.
+          // La biographie est rédigée en blocs séparés par une ligne vide.
           // On respecte ce découpage plutôt que de tout couler en un pavé.
           paragraphs: dict.about.bio.split('\n\n'),
         },
