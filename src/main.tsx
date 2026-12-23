@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { unlock } from './audio/sfx'
+import { hasWebGL, showTextInstead } from './bootFailure'
 import { leaveTextPanelOnEscape } from './textPanel'
 
 /**
@@ -20,8 +21,17 @@ for (const type of ['pointerdown', 'keydown', 'touchstart'] as const) {
 
 leaveTextPanelOnEscape()
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+if (hasWebGL()) {
+  createRoot(document.getElementById('root')!, {
+    onUncaughtError: (error) => {
+      console.error(error)
+      showTextInstead()
+    },
+  }).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+} else {
+  showTextInstead()
+}

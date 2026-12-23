@@ -65,7 +65,16 @@ export function BootScreen() {
       window.setTimeout(() => el.remove(), 600)
     }
 
-    const safety = window.setTimeout(() => dismiss('timeout'), SAFETY_MS)
+    // Un onglet en arrière-plan ne rend aucune image : le filet ne compte que le
+    // temps passé devant l'écran, sinon chaque lien ouvert « pour plus tard »
+    // passerait pour un chargement raté.
+    let safety: number | undefined
+    const armSafety = () => {
+      window.clearTimeout(safety)
+      if (!document.hidden) safety = window.setTimeout(() => dismiss('timeout'), SAFETY_MS)
+    }
+    armSafety()
+    document.addEventListener('visibilitychange', armSafety)
 
     let minTimer: number | undefined
     if (painted) {
@@ -75,6 +84,7 @@ export function BootScreen() {
 
     return () => {
       window.clearTimeout(safety)
+      document.removeEventListener('visibilitychange', armSafety)
       if (minTimer !== undefined) window.clearTimeout(minTimer)
     }
   }, [painted])
