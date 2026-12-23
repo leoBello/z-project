@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { analytics } from './plugins/analytics.ts'
+import { rapierWasm } from './plugins/rapier-wasm.ts'
 import { seo } from './plugins/seo.ts'
 
 /**
@@ -29,15 +30,15 @@ import { seo } from './plugins/seo.ts'
  *    de cibler `node_modules/three/` seul, et de le placer en premier.
  */
 export default defineConfig({
-  plugins: [react(), seo(), analytics()],
+  plugins: [react(), rapierWasm(), seo(), analytics()],
   build: {
     rolldownOptions: {
       output: {
         advancedChunks: {
           groups: [
             { name: 'three', test: /node_modules[/\\]three[/\\]/ },
-            // Rapier embarque son WebAssembly en base64 : à lui seul, il pèse
-            // plus que tout le reste réuni, et c'est ce qui bouge le moins.
+            // Le WebAssembly de Rapier est sorti dans son propre fichier par
+            // `plugins/rapier-wasm.ts` ; il ne reste ici que ses liaisons.
             { name: 'physics', test: /node_modules[/\\](@dimforge|@react-three[/\\]rapier)/ },
             { name: 'postfx', test: /node_modules[/\\](@react-three[/\\])?postprocessing[/\\]/ },
             { name: 'react', test: /node_modules[/\\](react|react-dom|scheduler)[/\\]/ },

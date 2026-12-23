@@ -37,6 +37,18 @@ describe('track', () => {
     expect(() => track('boot_complete', { ms: 1200, outcome: 'ready' })).not.toThrow()
   })
 
+  it('garde pour Umami un événement émis avant la fin de son chargement', () => {
+    const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('interactive')
+    track('boot_complete', { ms: 1200, outcome: 'ready' })
+    state.mockRestore()
+
+    const umami = vi.fn()
+    window.umami = { track: umami }
+    window.dispatchEvent(new Event('load'))
+    window.dispatchEvent(new Event('load'))
+    expect(umami).toHaveBeenCalledExactlyOnceWith('boot_complete', { ms: 1200, outcome: 'ready' })
+  })
+
   it('sert Google même si Umami est bloqué, et l inverse', () => {
     const gtag = vi.fn()
     window.gtag = gtag

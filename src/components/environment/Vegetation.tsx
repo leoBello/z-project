@@ -1,6 +1,6 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { BallCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
+import { useRapier } from '@react-three/rapier'
 import {
   Color,
   CylinderGeometry,
@@ -419,43 +419,54 @@ function WindClock() {
  * Un unique rigid body statique porte tous les colliders : troncs et gros
  * rochers. L'herbe, les fleurs, les buissons et les petits cailloux sont
  * traversables — les doter de colliders coûterait cher pour un gain nul.
+ *
+ * Créés directement dans le monde physique, et non par un composant chacun :
+ * ils sont des centaines, ne bougent jamais et n'écoutent rien. En composants,
+ * ils pesaient sur le chargement et se re-rendaient tous à chaque ennemi tué
+ * (voir `PhysicsGate`).
  */
 function Obstacles({ buckets }: { buckets: Buckets }) {
-  const trunks = useMemo(
-    () => [...buckets.trunk, ...buckets.palmTrunk, ...buckets.deadTrunk],
-    [buckets],
-  )
-  const bigRocks = useMemo(
-    () => buckets.rock.filter((rock) => rock.scale[0] >= ROCK_COLLIDER_SCALE),
-    [buckets],
-  )
+  const { world, rapier } = useRapier()
 
-  return (
-    <RigidBody type="fixed" colliders={false}>
-      {trunks.map((trunk, index) => (
-        <CylinderCollider
-          key={`trunk-${index}`}
-          args={[trunk.scale[1] * 0.9, 0.3 * trunk.scale[0]]}
-          position={[
-            trunk.position[0],
-            trunk.position[1] + trunk.scale[1] * 0.9,
-            trunk.position[2],
-          ]}
-        />
-      ))}
-      {bigRocks.map((rock, index) => (
-        <BallCollider
-          key={`rock-${index}`}
-          args={[0.55 * rock.scale[0]]}
-          position={[
-            rock.position[0],
-            rock.position[1] + 0.3 * rock.scale[1],
-            rock.position[2],
-          ]}
-        />
-      ))}
-    </RigidBody>
-  )
+  useEffect(() => {
+    const body = world.createRigidBody(rapier.RigidBodyDesc.fixed())
+
+    for (const { position, scale } of [
+      ...buckets.trunk,
+      ...buckets.palmTrunk,
+      ...buckets.deadTrunk,
+    ]) {
+      const halfHeight = scale[1] * 0.9
+      world.createCollider(
+        rapier.ColliderDesc.cylinder(halfHeight, 0.3 * scale[0]).setTranslation(
+          position[0],
+          position[1] + halfHeight,
+          position[2],
+        ),
+        body,
+      )
+    }
+    for (const { position, scale } of buckets.rock) {
+      if (scale[0] < ROCK_COLLIDER_SCALE) continue
+      world.createCollider(
+        rapier.ColliderDesc.ball(0.55 * scale[0]).setTranslation(
+          position[0],
+          position[1] + 0.3 * scale[1],
+          position[2],
+        ),
+        body,
+      )
+    }
+
+    return () => {
+      // En développement, React démonte et remonte tout une première fois, et
+      // `<Physics>` a déjà vidé son monde quand on arrive ici : y retirer un
+      // corps disparu fait paniquer le wasm. Le retirer emporte ses colliders.
+      if (world.getRigidBody(body.handle)) world.removeRigidBody(body)
+    }
+  }, [world, rapier, buckets])
+
+  return null
 }
 
 /**

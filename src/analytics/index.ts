@@ -305,8 +305,13 @@ function forGoogle(data: Record<string, unknown>): Record<string, unknown> {
  */
 export function track<E extends keyof Events>(event: E, data: Events[E]): void {
   // `?.` sur les deux niveaux : le script peut être absent, mais aussi en cours
-  // de chargement (`defer`) au moment du tout premier événement.
-  window.umami?.track?.(event, data)
+  // de chargement (`async`) au moment du tout premier événement. Dans ce second
+  // cas on repasse une fois la page complète, sinon `boot_complete` se perdrait.
+  if (!window.umami && document.readyState !== 'complete') {
+    window.addEventListener('load', () => window.umami?.track?.(event, data), { once: true })
+  } else {
+    window.umami?.track?.(event, data)
+  }
   window.gtag?.('event', event, forGoogle(data))
 }
 

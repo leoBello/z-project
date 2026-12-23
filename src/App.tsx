@@ -32,6 +32,7 @@ import { QuestPanel } from './components/quests/QuestPanel'
 import { StrikeArc } from './components/StrikeArc'
 import { BeyondArrival } from './components/BeyondArrival'
 import { BootScreen } from './components/BootScreen'
+import { SceneWarmup } from './components/SceneWarmup'
 import { ConsentBanner } from './components/ConsentBanner'
 import { ChallengeHUD } from './components/ChallengeHUD'
 import { TeleportMenu } from './components/TeleportMenu'
@@ -39,6 +40,7 @@ import { TeleportOverlay } from './components/TeleportOverlay'
 import { TouchControls } from './components/TouchControls'
 import { controlMap } from './config/controls'
 import { CAMERA } from './config/gameplay'
+import { useBootStore } from './store/useBootStore'
 import { useGameStore } from './store/useGameStore'
 
 /** Ajouter `?debug` à l'URL pour visualiser les colliders Rapier. */
@@ -58,6 +60,8 @@ export default function App() {
    * laisser monté sur l'île y ferait tomber vingt-six Moblins dans le vide.
    */
   const location = useGameStore((state) => state.location)
+  /** Faux tant que les programmes graphiques compilent : voir `SceneWarmup`. */
+  const running = useBootStore((state) => state.stage !== 'loading')
 
   return (
     <KeyboardControls map={controlMap}>
@@ -78,6 +82,7 @@ export default function App() {
       <Canvas
         // "percentage" = PCFShadowMap ; PCFSoft est déprécié depuis three 0.185.
         shadows="percentage"
+        frameloop={running ? 'always' : 'never'}
         // `far` doit dépasser la taille du dôme de <Sky> (scale 1000),
         // sinon le ciel est entièrement clippé par le frustum.
         camera={{ fov: CAMERA.fov, near: 0.1, far: 2000, position: CAMERA.offset }}
@@ -110,6 +115,8 @@ export default function App() {
               champignon est une image, pas un corps. Ce qui tue les ennemis
               est un rayon calculé, lu par chacun d'eux — voir `Enemy.tsx`. */}
           <NukeBlast />
+          {/* En dernier, et c'est ce qui le fait partir au bon moment. */}
+          <SceneWarmup />
         </Suspense>
 
         <CameraRig />

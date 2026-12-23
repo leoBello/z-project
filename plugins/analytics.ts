@@ -65,6 +65,10 @@ const ENV_KEY = 'VITE_UMAMI_WEBSITE_ID'
 /**
  * Attributs de la balise, définis une seule fois.
  *
+ * La balise est `async` et non `defer` : les scripts différés s'exécutent dans
+ * l'ordre de la page, et le jeu en est un. Un serveur de mesure lent retardait
+ * donc d'autant le démarrage.
+ *
  * Le script doit être posé sur deux familles de pages construites par des
  * chemins sans rapport — `index.html`, que Vite transforme, et les pages texte
  * `/profil/` que `plugins/seo.ts` écrit à la main. Les faire diverger ferait
@@ -96,7 +100,7 @@ export function umamiTag(websiteId: string | undefined): string {
   const rendered = Object.entries(attrs(websiteId))
     .map(([key, value]) => `${key}="${value}"`)
     .join(' ')
-  return `<script defer ${rendered}></script>
+  return `<script async ${rendered}></script>
 `
 }
 
@@ -123,7 +127,7 @@ export function analytics(): Plugin {
       const tags: HtmlTagDescriptor[] = []
 
       if (websiteId) {
-        tags.push({ tag: 'script', injectTo: 'head', attrs: { defer: true, ...attrs(websiteId) } })
+        tags.push({ tag: 'script', injectTo: 'head', attrs: { async: true, ...attrs(websiteId) } })
       }
       if (measurementId) {
         // `children` et non `src` : la balise porte son propre garde de domaine,

@@ -1,30 +1,31 @@
 import { useEffect, useRef } from 'react'
-import { useProgress } from '@react-three/drei'
 import { track } from '../analytics'
+import { useBootStore } from '../store/useBootStore'
 import { useConsentStore } from '../store/useConsentStore'
 
 /**
  * Retrait de l'écran de chargement `#boot` (défini dans `index.html`).
  *
- * `#boot` est rendu dès le HTML initial, hors de `#root`, et recouvre le contenu
- * de repli SEO jusqu'à ce que la scène soit prête. Ce composant ne rend rien :
- * il observe le gestionnaire de chargement de three via `useProgress` et efface
- * `#boot` quand plus rien ne charge.
+ * `#boot` est rendu dès le HTML initial, hors de `#root`, et recouvre le jeu
+ * jusqu'à ce que le monde soit **réellement à l'écran** : `SceneWarmup` le
+ * signale après les premières images rendues. Il s'effaçait auparavant dès que
+ * plus rien ne se téléchargeait, donc avant la compilation des programmes
+ * graphiques, et découvrait plusieurs secondes de vide.
  *
- * Trois garde-fous :
- *  - `total === 0` : aucune ressource déclarée (tous les modèles ont un repli
- *    procédural) — on considère la scène prête ;
+ * Deux garde-fous :
  *  - `MIN_VISIBLE_MS` : durée d'affichage minimale, pour que l'écran ne
  *    clignote pas sur un chargement instantané ;
  *  - `SAFETY_MS` : retrait forcé, pour ne jamais bloquer le visiteur si le
- *    chargement n'aboutit pas (le CSS a lui aussi son propre filet à 12 s).
+ *    chargement n'aboutit pas. Plus long que le délai de compilation de
+ *    `SceneWarmup`, qui doit pouvoir expirer d'abord. Le CSS a son propre filet
+ *    à 30 s.
  */
 
 const MIN_VISIBLE_MS = 800
-const SAFETY_MS = 8000
+const SAFETY_MS = 20_000
 
 export function BootScreen() {
-  const { active, progress, total } = useProgress()
+  const painted = useBootStore((state) => state.stage === 'painted')
   const removedRef = useRef(false)
   const mountedAtRef = useRef(0)
 
@@ -48,7 +49,7 @@ export function BootScreen() {
       track('boot_complete', { ms: Math.round(performance.now()), outcome })
       /*
         Le seul endroit du projet qui sache que la scène est visible, d'où ce
-        signal posé ici plutôt qu'une seconde lecture de `useProgress` ailleurs.
+        signal posé ici plutôt qu'une seconde lecture du démarrage ailleurs.
         Il n'ouvre rien à lui seul : le bandeau de consentement s'en sert pour
         ne pas paraître devant l'écran de chargement, et ne paraît de toute
         façon que si le visiteur n'a jamais répondu.
@@ -66,9 +67,8 @@ export function BootScreen() {
 
     const safety = window.setTimeout(() => dismiss('timeout'), SAFETY_MS)
 
-    const ready = !active && (total === 0 || progress >= 100)
     let minTimer: number | undefined
-    if (ready) {
+    if (painted) {
       const remaining = MIN_VISIBLE_MS - (performance.now() - mountedAtRef.current)
       minTimer = window.setTimeout(() => dismiss('ready'), Math.max(0, remaining))
     }
@@ -77,7 +77,7 @@ export function BootScreen() {
       window.clearTimeout(safety)
       if (minTimer !== undefined) window.clearTimeout(minTimer)
     }
-  }, [active, progress, total])
+  }, [painted])
 
   return null
 }
