@@ -1,57 +1,26 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useRapier } from '@react-three/rapier'
 import {
-  Color,
   CylinderGeometry,
   DodecahedronGeometry,
-  Euler,
   IcosahedronGeometry,
-  Matrix4,
+  InstancedBufferAttribute,
   MeshToonMaterial,
-  Quaternion,
-  Vector3,
   type BufferGeometry,
   type InstancedMesh,
   type Material,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { BIOMES } from '../../config/biomes'
 import { CONTINENT_SHAPE } from '../../config/continentShape'
-import { seededRandom } from '../../config/world'
 import type { WorldShape } from '../../config/worldShape'
 import { useQualityStore } from '../../store/useQualityStore'
+import { scatterOf } from '../../world-bake/scene'
+import type { PropKind, Scatter, ScatterBatch } from '../../world-bake/scatter'
 import { toonGradient } from '../models/toonGradient'
 import { faceted } from './faceted'
 import { tickOcclusionFade, withOcclusionFade } from './occlusionFade'
 import { createWindMaterial, tickWind } from './windMaterial'
-
-/** Une instance posée sur la carte. */
-interface ScatterItem {
-  position: [number, number, number]
-  rotation: [number, number, number]
-  scale: [number, number, number]
-  color: string
-}
-
-/** Familles de props semées sur la carte. */
-type PropKind =
-  | 'trunk'
-  | 'canopy'
-  | 'palmTrunk'
-  | 'palmCrown'
-  | 'bush'
-  | 'rock'
-  | 'grass'
-  | 'flower'
-  | 'deadTrunk'
-
-/** Points candidats tirés sur la carte. Beaucoup sont rejetés (mer, falaises). */
-const SAMPLE_COUNT = 14000
-/** Pente au-delà de laquelle plus rien ne pousse : c'est une falaise. */
-const MAX_SLOPE = 0.85
-/** Au-delà de cette échelle, un rocher devient un obstacle physique. */
-const ROCK_COLLIDER_SCALE = 1.25
 
 // --- Géométries partagées ---------------------------------------------------
 
@@ -153,247 +122,39 @@ const materials: Record<PropKind, Material> = {
   deadTrunk: withOcclusionFade(staticMaterial()),
 }
 
-/** Teintes des fleurs de prairie. */
-const FLOWER_COLORS = ['#fbf6e6', '#f4c6d9', '#f7e17c', '#dfe9ff', '#f6b28a']
-
-type Buckets = Record<PropKind, ScatterItem[]>
-
-/**
- * Sème la végétation sur toute la carte.
- *
- * Un seul tirage uniforme, filtré ensuite : rien sous l'eau, rien sur une
- * falaise, pas de gros props près du point d'apparition. Le biome du point
- * décide de ce qui pousse. Le générateur est initialisé par une graine fixe —
- * sans ça la carte se redessinerait à chaque rechargement.
- */
-function generateScatter(shape: WorldShape, density: number): Buckets {
-  const buckets: Buckets = {
-    trunk: [],
-    canopy: [],
-    palmTrunk: [],
-    palmCrown: [],
-    bush: [],
-    rock: [],
-    grass: [],
-    flower: [],
-    deadTrunk: [],
-  }
-
-  const random = seededRandom(shape.scatterSeed)
-  const pick = (list: string[]) => list[Math.floor(random() * list.length)]
-  const margin = shape.half - 3
-
-  // La densité rogne le **nombre de tirages**, pas le résultat d'un tirage
-  // complet : la graine étant fixe, les points conservés en qualité réduite
-  // sont exactement les premiers de ceux de la qualité haute. Un massif ne se
-  // redessine donc pas ailleurs quand on change de réglage, il s'éclaircit.
-  const samples = Math.round(SAMPLE_COUNT * density)
-  for (let i = 0; i < samples; i++) {
-    const x = (random() * 2 - 1) * margin
-    const z = (random() * 2 - 1) * margin
-    const roll = random()
-    const spin = random() * Math.PI * 2
-    const size = 0.75 + random() * 0.6
-
-    const height = shape.height(x, z)
-    // Rien ne pousse dans l'eau ni sur une paroi.
-    if (height < shape.waterLevel + 0.05) continue
-    if (shape.slope(x, z) > MAX_SLOPE) continue
-    /*
-      Les zones dallées du monde : parvis de monuments et dessous de pont sur le
-      continent, sanctuaire et arène sur l'Outremonde.
-
-      Le test de pente ne les aurait jamais rejetées — une terrasse est plate par
-      construction — et des buissons auraient poussé jusque sous les colonnes. Le
-      semis, lui, n'a pas à savoir ce qu'il évite : il demande « puis-je planter
-      ici ? », et le monde répond.
-    */
-    if (shape.blocked(x, z)) continue
-
-    const biome = shape.biome(x, z, height)
-    const style = BIOMES[biome]
-    const tilt = (random() - 0.5) * 0.12
-    const allowLarge =
-      Math.hypot(x - shape.clearing.x, z - shape.clearing.z) > shape.clearing.radius
-
-    const at = (lift = 0): [number, number, number] => [x, height + lift, z]
-
-    const addTree = (trunkScale: number, canopyScale: number, canopyLift: number) => {
-      buckets.trunk.push({
-        position: at(),
-        rotation: [tilt, spin, 0],
-        scale: [trunkScale, trunkScale, trunkScale],
-        color: style.trunk,
-      })
-      buckets.canopy.push({
-        position: at(canopyLift * trunkScale),
-        rotation: [tilt, spin, random() * 0.4],
-        scale: [canopyScale, canopyScale * 0.9, canopyScale],
-        color: pick(style.foliage),
-      })
-    }
-
-    const addPalm = () => {
-      const scale = size * (1 + random() * 0.35)
-      const lean = (random() - 0.5) * 0.28
-      buckets.palmTrunk.push({
-        position: at(),
-        rotation: [lean, spin, lean * 0.6],
-        scale: [scale, scale, scale],
-        color: style.trunk,
-      })
-      buckets.palmCrown.push({
-        position: at(2.85 * scale),
-        rotation: [lean, spin, lean * 0.6],
-        scale: [scale, scale, scale],
-        color: pick(style.foliage),
-      })
-    }
-
-    const addRock = (factor: number) =>
-      buckets.rock.push({
-        position: at(),
-        rotation: [tilt, spin, tilt],
-        scale: [size * factor, size * factor * 0.85, size * factor],
-        color: style.rock,
-      })
-
-    const addGrass = (factor: number) =>
-      buckets.grass.push({
-        position: at(),
-        rotation: [0, spin, 0],
-        scale: [size * factor, size * factor * (0.9 + random() * 0.6), size * factor],
-        color: pick(style.grass),
-      })
-
-    const addBush = (factor: number) =>
-      buckets.bush.push({
-        position: at(),
-        rotation: [0, spin, 0],
-        scale: [size * factor, size * factor * 0.8, size * factor],
-        color: pick(style.foliage),
-      })
-
-    switch (biome) {
-      case 'beach':
-        // Plage : très clairsemée, c'est ce qui la fait lire comme une plage.
-        if (roll < 0.05 && allowLarge) addPalm()
-        else if (roll < 0.13) addRock(0.8)
-        else if (roll < 0.38) addGrass(0.9)
-        break
-
-      case 'island':
-        if (roll < 0.16 && allowLarge) addPalm()
-        else if (roll < 0.28) addBush(0.9)
-        else if (roll < 0.34) addRock(0.9)
-        else if (roll < 0.7) addGrass(1.1)
-        break
-
-      case 'jungle':
-        // Jungle : dense, hauts fûts, feuillage large et sombre.
-        if (roll < 0.24 && allowLarge) addTree(size * 1.7, size * 1.5, 1.9)
-        else if (roll < 0.55) addBush(1.25)
-        else addGrass(1.35)
-        break
-
-      case 'meadow':
-        if (roll < 0.12 && allowLarge) addTree(size * 1.25, size * 1.35, 1.75)
-        else if (roll < 0.28 && allowLarge) addBush(1)
-        else if (roll < 0.36 && allowLarge) addRock(1)
-        else if (roll < 0.52)
-          buckets.flower.push({
-            position: at(),
-            rotation: [0, spin, 0],
-            scale: [size, size * (0.9 + random() * 0.5), size],
-            color: FLOWER_COLORS[Math.floor(random() * FLOWER_COLORS.length)],
-          })
-        else addGrass(1.3)
-        break
-
-      case 'badlands':
-        if (roll < 0.05 && allowLarge)
-          buckets.deadTrunk.push({
-            position: at(),
-            rotation: [tilt * 2, spin, tilt * 2],
-            scale: [size * 1.1, size * 1.1, size * 1.1],
-            color: style.trunk,
-          })
-        else if (roll < 0.16 && allowLarge) addBush(0.8)
-        else if (roll < 0.52 && allowLarge) addRock(1 + random() * 0.8)
-        else addGrass(1)
-        break
-
-      case 'mountain':
-        // Montagne : de la roche, et plus rien qui pousse au-dessus de la neige.
-        if (roll < 0.4) addRock(1.1 + random() * 1.1)
-        else if (roll < 0.48 && height < shape.snowLevel - 2)
-          buckets.deadTrunk.push({
-            position: at(),
-            rotation: [tilt * 2, spin, tilt * 2],
-            scale: [size, size, size],
-            color: style.trunk,
-          })
-        else if (roll < 0.6 && height < shape.snowLevel - 2) addGrass(0.8)
-        break
-
-      default:
-        break
-    }
-  }
-
-  return buckets
-}
-
 interface ScatterMeshProps {
   kind: PropKind
-  items: ScatterItem[]
+  batch: ScatterBatch
   castShadow?: boolean
 }
 
 /**
  * Rend une famille de props en un seul `InstancedMesh`.
  *
- * Les matrices sont composées une fois au montage, pas à chaque frame : la
- * végétation est statique, seul le vent la déforme, et le vent vit dans le
+ * Les matrices sont composées une fois par `bakeScatter`, pas à chaque frame :
+ * la végétation est statique, seul le vent la déforme, et le vent vit dans le
  * vertex shader. Coût par frame : un draw call, zéro travail CPU.
  */
-function ScatterMesh({ kind, items, castShadow = false }: ScatterMeshProps) {
+function ScatterMesh({ kind, batch, castShadow = false }: ScatterMeshProps) {
   const ref = useRef<InstancedMesh>(null)
 
   useLayoutEffect(() => {
     const mesh = ref.current
     if (!mesh) return
 
-    const matrix = new Matrix4()
-    const quaternion = new Quaternion()
-    const euler = new Euler()
-    const position = new Vector3()
-    const scale = new Vector3()
-    const color = new Color()
-
-    items.forEach((item, index) => {
-      euler.set(item.rotation[0], item.rotation[1], item.rotation[2])
-      quaternion.setFromEuler(euler)
-      position.set(...item.position)
-      scale.set(...item.scale)
-      matrix.compose(position, quaternion, scale)
-      mesh.setMatrixAt(index, matrix)
-      mesh.setColorAt(index, color.set(item.color))
-    })
-
-    mesh.instanceMatrix.needsUpdate = true
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    mesh.instanceMatrix = new InstancedBufferAttribute(batch.matrices, 16)
+    mesh.instanceColor = new InstancedBufferAttribute(batch.colors, 3)
     // À recalculer après coup : le volume englobant par défaut ignore les
     // matrices d'instance, et le frustum culling supprimerait des objets.
     mesh.computeBoundingSphere()
-  }, [items, kind])
+  }, [batch, kind])
 
-  if (items.length === 0) return null
+  if (batch.count === 0) return null
 
   return (
     <instancedMesh
       ref={ref}
-      args={[geometries[kind], materials[kind], items.length]}
+      args={[geometries[kind], materials[kind], batch.count]}
       castShadow={castShadow}
       receiveShadow={castShadow}
     />
@@ -425,37 +186,23 @@ function WindClock() {
  * ils pesaient sur le chargement et se re-rendaient tous à chaque ennemi tué
  * (voir `PhysicsGate`).
  */
-function Obstacles({ buckets }: { buckets: Buckets }) {
+function Obstacles({ scatter }: { scatter: Scatter }) {
   const { world, rapier } = useRapier()
 
   useEffect(() => {
     const body = world.createRigidBody(rapier.RigidBodyDesc.fixed())
+    const { cylinders, balls } = scatter
 
-    for (const { position, scale } of [
-      ...buckets.trunk,
-      ...buckets.palmTrunk,
-      ...buckets.deadTrunk,
-    ]) {
-      const halfHeight = scale[1] * 0.9
+    for (let i = 0; i < cylinders.length; i += 5) {
+      const [halfHeight, radius, x, y, z] = cylinders.subarray(i, i + 5)
       world.createCollider(
-        rapier.ColliderDesc.cylinder(halfHeight, 0.3 * scale[0]).setTranslation(
-          position[0],
-          position[1] + halfHeight,
-          position[2],
-        ),
+        rapier.ColliderDesc.cylinder(halfHeight, radius).setTranslation(x, y, z),
         body,
       )
     }
-    for (const { position, scale } of buckets.rock) {
-      if (scale[0] < ROCK_COLLIDER_SCALE) continue
-      world.createCollider(
-        rapier.ColliderDesc.ball(0.55 * scale[0]).setTranslation(
-          position[0],
-          position[1] + 0.3 * scale[1],
-          position[2],
-        ),
-        body,
-      )
+    for (let i = 0; i < balls.length; i += 4) {
+      const [radius, x, y, z] = balls.subarray(i, i + 4)
+      world.createCollider(rapier.ColliderDesc.ball(radius).setTranslation(x, y, z), body)
     }
 
     return () => {
@@ -464,7 +211,7 @@ function Obstacles({ buckets }: { buckets: Buckets }) {
       // corps disparu fait paniquer le wasm. Le retirer emporte ses colliders.
       if (world.getRigidBody(body.handle)) world.removeRigidBody(body)
     }
-  }, [world, rapier, buckets])
+  }, [world, rapier, scatter])
 
   return null
 }
@@ -479,33 +226,34 @@ function Obstacles({ buckets }: { buckets: Buckets }) {
  */
 export function Vegetation({ shape = CONTINENT_SHAPE }: { shape?: WorldShape } = {}) {
   const density = useQualityStore((state) => state.settings.vegetationDensity)
-  // Le semis est refait quand la densité change — c'est le seul moment où il
-  // l'est. Un changement de réglage coûte donc une seconde de génération, ce
-  // qui est le prix normal d'un changement de qualité graphique.
-  const buckets = useMemo(() => generateScatter(shape, density), [shape, density])
+  // Le semis n'est refait qu'au premier passage à une densité donnée : un
+  // changement de réglage coûte alors une seconde de génération, le prix normal
+  // d'un changement de qualité graphique.
+  const scatter = scatterOf(shape, density)
+  const { batches } = scatter
 
   if (import.meta.env.DEV) {
     // Compteur d'instances : le poste de coût dominant du décor, et le premier
     // chiffre à regarder si le framerate décroche.
     ;(window as unknown as Record<string, unknown>).vegetationCounts =
-      Object.fromEntries(Object.entries(buckets).map(([k, v]) => [k, v.length]))
+      Object.fromEntries(Object.entries(batches).map(([k, v]) => [k, v.count]))
   }
 
   return (
     <>
       <WindClock />
-      <ScatterMesh kind="trunk" items={buckets.trunk} castShadow />
-      <ScatterMesh kind="canopy" items={buckets.canopy} castShadow />
-      <ScatterMesh kind="palmTrunk" items={buckets.palmTrunk} castShadow />
-      <ScatterMesh kind="palmCrown" items={buckets.palmCrown} castShadow />
-      <ScatterMesh kind="deadTrunk" items={buckets.deadTrunk} castShadow />
-      <ScatterMesh kind="bush" items={buckets.bush} castShadow />
-      <ScatterMesh kind="rock" items={buckets.rock} castShadow />
+      <ScatterMesh kind="trunk" batch={batches.trunk} castShadow />
+      <ScatterMesh kind="canopy" batch={batches.canopy} castShadow />
+      <ScatterMesh kind="palmTrunk" batch={batches.palmTrunk} castShadow />
+      <ScatterMesh kind="palmCrown" batch={batches.palmCrown} castShadow />
+      <ScatterMesh kind="deadTrunk" batch={batches.deadTrunk} castShadow />
+      <ScatterMesh kind="bush" batch={batches.bush} castShadow />
+      <ScatterMesh kind="rock" batch={batches.rock} castShadow />
       {/* L'herbe et les fleurs ne projettent pas d'ombre : des milliers de
           brins dans la shadow map coûteraient cher pour un résultat illisible. */}
-      <ScatterMesh kind="grass" items={buckets.grass} />
-      <ScatterMesh kind="flower" items={buckets.flower} />
-      <Obstacles buckets={buckets} />
+      <ScatterMesh kind="grass" batch={batches.grass} />
+      <ScatterMesh kind="flower" batch={batches.flower} />
+      <Obstacles scatter={scatter} />
     </>
   )
 }

@@ -29,9 +29,17 @@ export function SceneWarmup() {
   const frames = useRef(0)
 
   useEffect(() => {
-    let cancelled = false
+    let done = false
+    // Une image à blanc avant de lancer la boucle : elle envoie géométries,
+    // textures et ombres au GPU, ce qui prend plus d'une seconde sur un
+    // téléphone. Rendue par la boucle, elle compterait comme du temps de jeu,
+    // et la physique le rattraperait d'un coup, trente pas à la suite.
     const start = () => {
-      if (!cancelled) useBootStore.getState().advance('warm')
+      if (done) return
+      done = true
+      render(() => gl.render(scene, camera))
+      offscreen?.dispose()
+      useBootStore.getState().advance('warm')
     }
     const timeout = window.setTimeout(start, COMPILE_TIMEOUT_MS)
 
@@ -41,19 +49,24 @@ export function SceneWarmup() {
     const offscreen = useQualityStore.getState().settings.postProcessing
       ? new WebGLRenderTarget(1, 1)
       : null
-    const previous = gl.getRenderTarget()
-    try {
+    const render = (draw: () => void) => {
+      const previous = gl.getRenderTarget()
       gl.setRenderTarget(offscreen)
-      gl.compileAsync(scene, camera).then(start, start)
+      try {
+        draw()
+      } finally {
+        gl.setRenderTarget(previous)
+      }
+    }
+    try {
+      render(() => void gl.compileAsync(scene, camera).then(start, start))
     } catch {
       start()
-    } finally {
-      gl.setRenderTarget(previous)
-      offscreen?.dispose()
     }
 
     return () => {
-      cancelled = true
+      done = true
+      offscreen?.dispose()
       window.clearTimeout(timeout)
     }
   }, [gl, scene, camera])

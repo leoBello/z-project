@@ -1,6 +1,6 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react'
 import type { ReactNode, RefObject } from 'react'
-import { Outlines } from '@react-three/drei'
+import { Outlines } from '../models/Outlines'
 import { useFrame } from '@react-three/fiber'
 import { MeshBasicMaterial } from 'three'
 import type { BufferGeometry, Group, Material, Quaternion } from 'three'

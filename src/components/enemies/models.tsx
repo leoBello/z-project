@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Outlines } from '@react-three/drei'
+import { Outlines } from '../models/Outlines'
 import { Color, MeshToonMaterial } from 'three'
 import { toonGradient } from '../models/toonGradient'
 import type { EnemyKind } from '../../types/game'
