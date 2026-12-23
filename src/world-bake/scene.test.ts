@@ -50,6 +50,24 @@ describe('sol et semis du démarrage', () => {
     expect(scatterOf(CONTINENT_SHAPE, 0.55).cylinders.length).toBeGreaterThan(0)
   })
 
+  it('n’attendent pas sans fin un fil muet', async () => {
+    vi.useFakeTimers()
+    const terminate = vi.fn()
+    vi.stubGlobal(
+      'Worker',
+      class {
+        terminate = terminate
+        postMessage() {}
+      },
+    )
+    const { continentBaked } = await import('./scene')
+    await vi.advanceTimersByTimeAsync(8_000)
+    vi.useRealTimers()
+
+    await expect(continentBaked).resolves.toBeUndefined()
+    expect(terminate).toHaveBeenCalledOnce()
+  })
+
   it('n’empêchent jamais le démarrage quand le fil est refusé', async () => {
     vi.stubGlobal(
       'Worker',

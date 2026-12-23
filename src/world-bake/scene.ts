@@ -42,8 +42,11 @@ export const groundOf = (shape: WorldShape) =>
 export const scatterOf = (shape: WorldShape, density: number) =>
   cached(scatters, scatterKey(shape.id, density), () => bakeScatter(shape, density))
 
+/** Au-delà, on n'attend plus le fil de calcul : son code a pu se perdre en route. */
+const BAKE_TIMEOUT_MS = 8_000
+
 /**
- * Aboutit toujours. Fil de calcul refusé ou en panne : rien n'est rangé, et
+ * Aboutit toujours. Fil de calcul refusé, en panne ou muet : rien n'est rangé, et
  * `groundOf` comme `scatterOf` construiront sur le fil principal.
  */
 function bakeContinent(): Promise<void> {
@@ -55,9 +58,11 @@ function bakeContinent(): Promise<void> {
     try {
       const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
       const finish = () => {
+        clearTimeout(timeout)
         worker.terminate()
         resolve()
       }
+      const timeout = setTimeout(finish, BAKE_TIMEOUT_MS)
       worker.onmessage = ({ data }: MessageEvent<SceneBake>) => {
         grounds.set(request.scene, data.ground)
         scatters.set(scatterKey(request.scene, request.density), data.scatter)

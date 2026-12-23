@@ -37,7 +37,12 @@ export function SceneWarmup() {
     const start = () => {
       if (done) return
       done = true
-      render(() => gl.render(scene, camera))
+      try {
+        render(() => gl.render(scene, camera))
+      } catch (error) {
+        // Un échauffement raté ne doit pas empêcher le jeu de partir.
+        console.warn(error)
+      }
       offscreen?.dispose()
       useBootStore.getState().advance('warm')
     }
