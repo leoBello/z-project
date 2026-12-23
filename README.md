@@ -279,8 +279,12 @@ Ce qui commande l'attente du visiteur, par ordre de coût mesuré :
    qu'une fois le monde affiché. Avant d'écrire une boucle dans un shader, borner
    ses tours par un uniform : dépliée par le compilateur de Windows, celle du
    ciel coûtait 3,6 s à elle seule.
-2. **La génération du monde.** Écume et minimap sont cuites dans un fil de calcul
-   à part (`src/world-bake/`). Terrain et végétation restent sur le fil principal.
+2. **La génération du monde.** Sol, semis, écume et minimap sont cuits dans un fil
+   de calcul à part (`src/world-bake/`), lancé avant le reste du code. Seul le
+   démarrage attend (`ContinentGate`) : suspendre une scène déjà montée
+   détacherait le joueur. Les autres mondes se construisent au voyage.
+   `SceneWarmup` rend ensuite une image à blanc, sans quoi la physique
+   rattraperait le temps du premier envoi au GPU, trente pas d'un coup.
 3. **Le téléchargement.** Le WebAssembly de Rapier est sorti de son base64 par
    `plugins/rapier-wasm.ts` et préchargé. `vercel.json` met `/assets/` en cache
    pour un an : les noms de fichiers portent une empreinte.

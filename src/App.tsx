@@ -32,6 +32,7 @@ import { QuestPanel } from './components/quests/QuestPanel'
 import { StrikeArc } from './components/StrikeArc'
 import { BeyondArrival } from './components/BeyondArrival'
 import { BootScreen } from './components/BootScreen'
+import { ContinentGate } from './components/ContinentGate'
 import { SceneWarmup } from './components/SceneWarmup'
 import { ConsentBanner } from './components/ConsentBanner'
 import { ChallengeHUD } from './components/ChallengeHUD'
@@ -98,11 +99,13 @@ export default function App() {
 
         <Suspense fallback={null}>
           <PhysicsGate debug={DEBUG_PHYSICS}>
-            <Environment />
-            <Player key={`player-${runId}`} />
-            {location === 'continent' && <Enemies key={`enemies-${runId}`} />}
-            <Projectiles />
-            <Pickups />
+            <ContinentGate>
+              <Environment />
+              <Player key={`player-${runId}`} />
+              {location === 'continent' && <Enemies key={`enemies-${runId}`} />}
+              <Projectiles />
+              <Pickups />
+            </ContinentGate>
           </PhysicsGate>
 
           {/* Hors de <Physics> : la traînée de lame, la fumée de changement de

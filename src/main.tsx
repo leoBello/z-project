@@ -1,3 +1,5 @@
+// En premier : le fil de calcul démarre pendant que le reste du code s'exécute.
+import './world-bake/scene'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'

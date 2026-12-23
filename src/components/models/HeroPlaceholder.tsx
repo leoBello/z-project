@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Outlines } from '@react-three/drei'
+import { Outlines } from './Outlines'
 import { DoubleSide, Group, MathUtils } from 'three'
 import type { OutfitId, WeaponId } from '../../config/items'
 import { ATTACK, PLAYER } from '../../config/gameplay'
