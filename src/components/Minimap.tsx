@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BIOMES, MINIMAP_WATER } from '../config/biomes'
 import { useI18n } from '../i18n/useI18n'
 import { ENEMIES } from '../config/enemies'
 import { LANDMARKS } from '../config/landmarks'
@@ -42,9 +41,8 @@ import { enemyRegistry } from '../state/enemyRegistry'
 import { playerTransform } from '../state/playerTransform'
 import { useGameStore } from '../store/useGameStore'
 import type { BiomeId, MapId } from '../types/game'
-
-/** Résolution du fond de carte, en pixels. Indépendante de la taille affichée. */
-const MAP_RESOLUTION = 220
+import { bakedWorld } from '../world-bake'
+import { MAP_RESOLUTION } from '../world-bake/bake'
 
 /**
  * Violet du portail sur la minimap.
@@ -162,18 +160,19 @@ export interface MinimapMarker {
  * Fond de carte d'un champ de hauteurs, rendu **une seule fois** dans un canvas
  * hors écran.
  *
- * Échantillonner le monde coûte ~50 ms pour 48 000 pixels : hors de question de
- * le refaire à chaque frame. Le fond est donc figé, et la boucle d'animation ne
- * fait plus que le recopier et dessiner les marqueurs par-dessus.
+ * Le fond est figé, et la boucle d'animation ne fait plus que le recopier et
+ * dessiner les marqueurs par-dessus. Ses pixels viennent de `world-bake` : le
+ * canvas est rendu vide, et se remplit quand ils arrivent.
  *
  * Il sert **deux** cartes — le continent et l'Outremonde — là où celui de l'île
- * et celui du Marais n'en servent qu'une chacun, et la différence n'est pas une
- * question de courage : ces deux-là sont le même objet mathématique, une grille
- * de hauteurs classée en biomes. Le paramétrer coûte un argument ; paramétrer
- * le rendu de l'île pour qu'il couvre aussi le Marais aurait coûté tout ce qui
- * les distingue.
+ * et celui du Marais n'en servent qu'une chacun : ces deux-là sont le même objet
+ * mathématique, une grille de hauteurs classée en biomes. `decorate` y ajoute ce
+ * qui n'est propre qu'à l'une des deux.
  */
-function renderWorldMap(shape: WorldShape) {
+function renderWorldMap(
+  shape: WorldShape,
+  decorate?: (context: CanvasRenderingContext2D) => void,
+) {
   const canvas = document.createElement('canvas')
   canvas.width = MAP_RESOLUTION
   canvas.height = MAP_RESOLUTION
@@ -181,54 +180,10 @@ function renderWorldMap(shape: WorldShape) {
   const context = canvas.getContext('2d')
   if (!context) return canvas
 
-  const image = context.createImageData(MAP_RESOLUTION, MAP_RESOLUTION)
-  const step = shape.size / MAP_RESOLUTION
-
-  // Palette pré-résolue en RGB : parser une couleur CSS par pixel serait le
-  // poste de coût dominant.
-  const palette = new Map<BiomeId | 'water', [number, number, number]>()
-  const toRgb = (hex: string): [number, number, number] => [
-    parseInt(hex.slice(1, 3), 16),
-    parseInt(hex.slice(3, 5), 16),
-    parseInt(hex.slice(5, 7), 16),
-  ]
-  for (const biome of Object.values(BIOMES)) palette.set(biome.id, toRgb(biome.minimap))
-  palette.set('water', toRgb(MINIMAP_WATER))
-
-  for (let py = 0; py < MAP_RESOLUTION; py++) {
-    // Le nord de la carte est le -Z du monde : py croît donc avec z.
-    const z = -shape.half + py * step
-    for (let px = 0; px < MAP_RESOLUTION; px++) {
-      const x = -shape.half + px * step
-      const height = shape.height(x, z)
-
-      let rgb: [number, number, number]
-      let shade = 1
-
-      if (height < shape.waterLevel) {
-        rgb = palette.get('water')!
-        // L'eau s'éclaircit fortement en faible profondeur : c'est ce qui rend
-        // le haut-fond vers l'île lisible d'un coup d'œil, donc franchissable.
-        const depth = Math.min(1, height / shape.maxDepth)
-        shade = 0.62 + 0.85 * (1 - depth) ** 1.4
-      } else {
-        rgb = palette.get(shape.biome(x, z, height))!
-        // Ombrage de relief : lumière venue du nord-ouest, comme sur une carte
-        // topographique. C'est ce qui fait apparaître la montagne.
-        const dx = shape.height(x + step, z) - height
-        const dz = shape.height(x, z + step) - height
-        shade = Math.max(0.55, Math.min(1.35, 1 + (dx + dz) * 0.5))
-      }
-
-      const index = (py * MAP_RESOLUTION + px) * 4
-      image.data[index] = Math.min(255, rgb[0] * shade)
-      image.data[index + 1] = Math.min(255, rgb[1] * shade)
-      image.data[index + 2] = Math.min(255, rgb[2] * shade)
-      image.data[index + 3] = 255
-    }
-  }
-
-  context.putImageData(image, 0, 0)
+  void bakedWorld(shape).then(({ map }) => {
+    context.putImageData(new ImageData(map, MAP_RESOLUTION, MAP_RESOLUTION), 0, 0)
+    decorate?.(context)
+  })
   return canvas
 }
 
@@ -396,33 +351,29 @@ export function Minimap({ markers = [] }: MinimapProps) {
   */
   const beyondMap = useMemo(() => {
     if (location !== 'beyond') return null
-    const canvas = renderWorldMap(BEYOND_SHAPE)
-    const context = canvas.getContext('2d')
-    if (!context) return canvas
+    return renderWorldMap(BEYOND_SHAPE, (context) => {
+      const scale = MAP_RESOLUTION / BEYOND_MAP_SIZE
+      const px = (x: number) => (x + BEYOND_MAP_SIZE / 2) * scale
+      const py = (z: number) => (z + BEYOND_MAP_SIZE / 2) * scale
 
-    const scale = MAP_RESOLUTION / BEYOND_MAP_SIZE
-    const px = (x: number) => (x + BEYOND_MAP_SIZE / 2) * scale
-    const py = (z: number) => (z + BEYOND_MAP_SIZE / 2) * scale
+      // Le cœur : le dallage noir, au centre exact.
+      context.fillStyle = '#20141f'
+      context.beginPath()
+      context.arc(px(BEYOND_ARENA.x), py(BEYOND_ARENA.z), BEYOND_ARENA.radius * scale, 0, Math.PI * 2)
+      context.fill()
 
-    // Le cœur : le dallage noir, au centre exact.
-    context.fillStyle = '#20141f'
-    context.beginPath()
-    context.arc(px(BEYOND_ARENA.x), py(BEYOND_ARENA.z), BEYOND_ARENA.radius * scale, 0, Math.PI * 2)
-    context.fill()
+      // Le sanctuaire : l'or du bâti, la seule teinte chaude de la vignette.
+      context.fillStyle = '#f5dc95'
+      context.beginPath()
+      context.arc(px(SANCTUARY.x), py(SANCTUARY.z), SANCTUARY.radius * scale, 0, Math.PI * 2)
+      context.fill()
 
-    // Le sanctuaire : l'or du bâti, la seule teinte chaude de la vignette.
-    context.fillStyle = '#f5dc95'
-    context.beginPath()
-    context.arc(px(SANCTUARY.x), py(SANCTUARY.z), SANCTUARY.radius * scale, 0, Math.PI * 2)
-    context.fill()
-
-    // Et la porte, du violet qu'elle a partout ailleurs.
-    context.fillStyle = PORTAL_MINIMAP_COLOR
-    context.beginPath()
-    context.arc(px(BEYOND_PORTAL.x), py(BEYOND_PORTAL.z), 3, 0, Math.PI * 2)
-    context.fill()
-
-    return canvas
+      // Et la porte, du violet qu'elle a partout ailleurs.
+      context.fillStyle = PORTAL_MINIMAP_COLOR
+      context.beginPath()
+      context.arc(px(BEYOND_PORTAL.x), py(BEYOND_PORTAL.z), 3, 0, Math.PI * 2)
+      context.fill()
+    })
   }, [location])
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const markersRef = useRef(markers)

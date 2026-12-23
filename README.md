@@ -186,7 +186,7 @@ qui rend le collecteur utilisable.
 
 **Où sont les scripts.** Posés dans le `<head>` au build par
 `plugins/analytics.ts`, jamais importés depuis le bundle : chargés après les
-~3,6 Mo de moteur 3D, ils rateraient précisément les visiteurs qui abandonnent
+moteurs 3D et physique, ils rateraient précisément les visiteurs qui abandonnent
 pendant le téléchargement, c'est-à-dire la mesure la plus utile du site. Rien
 n'est émis en développement, ni depuis les préproductions `*.vercel.app`.
 
@@ -270,10 +270,27 @@ durée : elle se garde hors du dépôt et se supprime une fois le travail fait.
 Compter ensuite 24 à 48 h avant de voir les paramètres dans les rapports
 standard ; le DebugView et le temps réel, eux, répondent tout de suite.
 
+## Temps de chargement
+
+Ce qui commande l'attente du visiteur, par ordre de coût mesuré :
+
+1. **La compilation des shaders.** `SceneWarmup` les compile tous avant la
+   première image, boucle de rendu à l'arrêt, et n'efface l'écran de chargement
+   qu'une fois le monde affiché. Avant d'écrire une boucle dans un shader, borner
+   ses tours par un uniform : dépliée par le compilateur de Windows, celle du
+   ciel coûtait 3,6 s à elle seule.
+2. **La génération du monde.** Écume et minimap sont cuites dans un fil de calcul
+   à part (`src/world-bake/`). Terrain et végétation restent sur le fil principal.
+3. **Le téléchargement.** Le WebAssembly de Rapier est sorti de son base64 par
+   `plugins/rapier-wasm.ts` et préchargé. `vercel.json` met `/assets/` en cache
+   pour un an : les noms de fichiers portent une empreinte.
+
 ## Assets 3D
 
-Tous les modèles sont chargés depuis `public/models/`. Tant qu'un fichier est
-absent, un modèle de remplacement s'affiche : le jeu reste jouable.
+Aucun modèle n'est chargé aujourd'hui : tout est procédural. Pour brancher un
+personnage importé, déposer le fichier dans `public/models/` **et** renseigner
+`HERO_MODEL_URL` dans `HeroModel.tsx`. Tant qu'elle est nulle, rien n'est demandé
+au serveur.
 
 Le joueur a un personnage procédural complet (`HeroPlaceholder`) : silhouette
 chibi en primitives, `meshToonMaterial` + contour `Outlines` pour le

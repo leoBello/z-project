@@ -6,6 +6,8 @@ import {
   UnsignedByteType,
 } from 'three'
 import type { WorldShape } from '../../config/worldShape'
+import { bakedWorld } from '../../world-bake'
+import { SHORE_RESOLUTION } from '../../world-bake/bake'
 
 /**
  * Carte de profondeur d'eau, échantillonnée depuis `sampleHeight`.
@@ -22,19 +24,8 @@ import type { WorldShape } from '../../config/worldShape'
  * supplémentaire et un `depthTexture` — cher pour une frange de deux unités de
  * large sur une scène qui tient déjà son budget.
  *
- * Coût mesuré au démarrage : voir `console.time('shoreDepth')` en développement.
+ * La cuisson se fait hors du fil principal, voir `world-bake/`.
  */
-
-/** Côté de la texture. 256 sur 200 unités : ~0,8 unité par texel. */
-const RESOLUTION = 256
-/**
- * Profondeur, en unités monde, au-delà de laquelle il n'y a plus d'écume.
- *
- * C'est elle qui fixe la largeur de la frange : le haut-fond guéable qui mène à
- * l'île descend lentement, une valeur trop grande y noierait tout le passage
- * sous la mousse.
- */
-export const FOAM_DEPTH = 1.5
 
 /**
  * Une texture par monde, et non une seule.
@@ -47,34 +38,27 @@ export const FOAM_DEPTH = 1.5
 const textures = new Map<string, DataTexture>()
 
 /**
- * Construit la texture au premier appel pour ce monde, puis la réutilise.
+ * Donne la texture de ce monde, la même à chaque appel.
  *
- * Paresseuse et non calculée à l'import : le module est chargé par le découpage
- * de bundle avant que la scène n'existe, et 65 000 évaluations de bruit n'ont
- * rien à faire dans le chemin critique du parsing.
+ * Elle est d'abord « large partout », donc sans écume, et se remplit quand la
+ * cuisson aboutit : en pratique, avant la fin de l'écran de chargement.
  */
 export function shoreDepthTexture(shape: WorldShape) {
   const cached = textures.get(shape.id)
   if (cached) return cached
 
-  if (import.meta.env.DEV) console.time(`shoreDepth:${shape.id}`)
-  const data = new Uint8Array(RESOLUTION * RESOLUTION)
-
-  for (let row = 0; row < RESOLUTION; row++) {
-    // Le texel est indexé par la **position monde**, pas par l'UV du plan : le
-    // shader retrouve donc sa coordonnée sans avoir à raisonner sur la rotation
-    // de -90° qui couche le plan d'eau.
-    const z = ((row + 0.5) / RESOLUTION - 0.5) * shape.size
-    for (let column = 0; column < RESOLUTION; column++) {
-      const x = ((column + 0.5) / RESOLUTION - 0.5) * shape.size
-      const depth = shape.waterLevel - shape.height(x, z)
-      const normalized = Math.min(Math.max(depth / FOAM_DEPTH, 0), 1)
-      data[row * RESOLUTION + column] = Math.round(normalized * 255)
-    }
-  }
-  if (import.meta.env.DEV) console.timeEnd(`shoreDepth:${shape.id}`)
-
-  const texture = new DataTexture(data, RESOLUTION, RESOLUTION, RedFormat, UnsignedByteType)
+  const data = new Uint8Array(SHORE_RESOLUTION * SHORE_RESOLUTION).fill(255)
+  const texture = new DataTexture(
+    data,
+    SHORE_RESOLUTION,
+    SHORE_RESOLUTION,
+    RedFormat,
+    UnsignedByteType,
+  )
+  void bakedWorld(shape).then(({ shore }) => {
+    data.set(shore)
+    texture.needsUpdate = true
+  })
   // Filtrage linéaire : sans lui, la frange d'écume prendrait l'escalier des
   // texels, très visible sur une ligne de rivage presque parallèle aux axes.
   texture.minFilter = LinearFilter

@@ -1,38 +1,25 @@
-import { useMemo } from 'react'
-import { useGLTF } from '@react-three/drei'
-import { Mesh, type Group } from 'three'
+import { lazy } from 'react'
 import { outfitOf, traitsOf, weaponOf } from '../../config/items'
 import { PLAYER } from '../../config/gameplay'
 import { useGameStore } from '../../store/useGameStore'
 import { HeroPlaceholder } from './HeroPlaceholder'
 import { SafeModel } from './SafeModel'
 
-/** Déposer le fichier ici pour remplacer le personnage procédural. */
-export const HERO_MODEL_URL = '/models/hero.glb'
+/**
+ * Adresse du modèle importé, ou `null` tant qu'il n'existe pas.
+ *
+ * Pour remplacer le personnage procédural : déposer le fichier dans
+ * `public/models/` **et** écrire ici `'/models/hero.glb'`. L'adresse était
+ * demandée dans tous les cas : chaque visite téléchargeait une erreur 404.
+ */
+const HERO_MODEL_URL: string | null = null
 
-function HeroGltf() {
-  const { scene } = useGLTF(HERO_MODEL_URL)
-
-  // On clone : la scène renvoyée par useGLTF est mise en cache et partagée,
-  // la monter telle quelle empêcherait toute réutilisation du modèle.
-  const model = useMemo(() => {
-    const clone = scene.clone(true) as Group
-    clone.traverse((child) => {
-      if (child instanceof Mesh) {
-        child.castShadow = true
-        child.receiveShadow = false
-      }
-    })
-    return clone
-  }, [scene])
-
-  return <primitive object={model} />
-}
+const HeroGltf = lazy(() => import('./HeroGltf'))
 
 /**
  * Modèle du joueur.
  *
- * Tant que `/models/hero.glb` est absent, on affiche le personnage procédural
+ * Tant que `HERO_MODEL_URL` est nul, on affiche le personnage procédural
  * de HeroPlaceholder — animé, cel-shadé, et donc parfaitement présentable. Il
  * est le seul des deux à savoir porter les tenues et les armes de l'inventaire :
  * un `.glb` déposé ici ignorera l'équipement, faute d'une convention de nommage
@@ -64,11 +51,12 @@ export function HeroModel() {
     (state) => PLAYER.speed * traitsOf(state.equipped, outfitOf(state.equipped)).speed,
   )
 
+  const placeholder = <HeroPlaceholder outfit={outfit} weapon={weapon} topSpeed={topSpeed} />
+  if (!HERO_MODEL_URL) return placeholder
+
   return (
-    <SafeModel
-      fallback={<HeroPlaceholder outfit={outfit} weapon={weapon} topSpeed={topSpeed} />}
-    >
-      <HeroGltf />
+    <SafeModel fallback={placeholder}>
+      <HeroGltf url={HERO_MODEL_URL} />
     </SafeModel>
   )
 }

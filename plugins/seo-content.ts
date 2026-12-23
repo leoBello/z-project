@@ -803,7 +803,7 @@ interface Head {
  * `tracking` est la seule exception, et elle se justifie : ce sont ces pages-ci
  * qui remontent dans les résultats de recherche, donc sans elle le trafic
  * organique — celui qu'on cherche précisément à mesurer — serait le seul à
- * rester invisible. Le script porte `defer` : il ne retarde pas le rendu. Chaîne
+ * rester invisible. Le script porte `async` : il ne retarde pas le rendu. Chaîne
  * vide quand la mesure n'est pas configurée, et toujours en développement.
  */
 function headHtml(head: Head): string {

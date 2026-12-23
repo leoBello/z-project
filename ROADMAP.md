@@ -4,9 +4,9 @@ Mini-jeu 3D navigateur inspiré de Zelda, pour portfolio front-end.
 Direction artistique : **diorama low-poly cozy** — cel-shading, FOV étroit,
 tilt-shift. La recette caméra + post-traitement du HD-2D, appliquée à de la 3D.
 
-Dernière mise à jour : 11 décembre 2026 — la vitrine : huit réalisations
-illustrées dans le panneau des projets, une page indexable par réalisation et
-par langue, et un accueil dont le texte survit au démarrage du jeu.
+Dernière mise à jour : 23 décembre 2026 — le chargement : shaders compilés avant
+la première image, ciel allégé, WebAssembly séparé, cartes cuites hors du fil
+principal. Voir « Temps de chargement » dans le README.
 
 ---
 
@@ -845,6 +845,14 @@ par langue, et un accueil dont le texte survit au démarrage du jeu.
 ---
 
 ## 3. Bugs corrigés qui valent d'être retenus
+
+- **L'écran de chargement s'effaçait avant que le monde existe.** Il attendait la
+  fin des téléchargements, alors que l'essentiel du temps passait ensuite dans la
+  compilation des shaders, page figée. Il attend maintenant une image rendue.
+- **Connu, non corrigé : en développement seulement**, le joueur traverse parfois
+  le sol en arrivant sur l'Outremonde, et Rapier peut paniquer (« unreachable »)
+  au voyage suivant. Le double montage de `StrictMode` en est la cause probable :
+  aucun cas sur 14 trajets avec un React de production.
 
 **Appuis clavier perdus.** Saut et attaque étaient sondés dans `useFrame` :
 tout appui plus court qu'une frame tombait entre deux sondages. Passés en

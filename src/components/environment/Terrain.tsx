@@ -35,6 +35,26 @@ function buildHeights(shape: WorldShape, points: number, cell: number) {
 }
 
 /**
+ * Teintes du sol, converties une fois pour toutes.
+ *
+ * `Color.set('#…')` analyse la chaîne et la convertit en linéaire à chaque
+ * appel. Dans la boucle des sommets, cela faisait neuf analyses pour 26 000
+ * points, soit la moitié du temps de construction du terrain.
+ */
+const GROUND = {
+  jungle: new Color(BIOMES.jungle.ground),
+  meadow: new Color(BIOMES.meadow.ground),
+  badlands: new Color(BIOMES.badlands.ground),
+  island: new Color(BIOMES.island.ground),
+  rock: new Color(BIOMES.mountain.rock),
+  mountain: new Color(BIOMES.mountain.ground),
+  snow: new Color(SNOW_COLOR),
+  beach: new Color(BIOMES.beach.ground),
+  wetSand: new Color(WET_SAND),
+  shallows: new Color(BIOMES.shallows.ground),
+}
+
+/**
  * Couleur du sol en un point.
  *
  * Volontairement construite par fondus successifs plutôt qu'en lisant le biome
@@ -45,7 +65,6 @@ function buildHeights(shape: WorldShape, points: number, cell: number) {
 function terrainColor(
   shape: WorldShape,
   target: Color,
-  scratch: Color,
   x: number,
   z: number,
   height: number,
@@ -53,31 +72,31 @@ function terrainColor(
 ) {
   // 1. Terres intermédiaires : jungle → prairie → arides, mélangées en douceur.
   const region = shape.region(x, z)
-  target.set(BIOMES.jungle.ground)
-  target.lerp(scratch.set(BIOMES.meadow.ground), smoothstep(0.34, 0.5, region))
-  target.lerp(scratch.set(BIOMES.badlands.ground), smoothstep(0.58, 0.74, region))
+  target.copy(GROUND.jungle)
+  target.lerp(GROUND.meadow, smoothstep(0.34, 0.5, region))
+  target.lerp(GROUND.badlands, smoothstep(0.58, 0.74, region))
 
   // 2. Île : sable tropical, indépendant de la région.
   const island = shape.islandMask(x, z)
-  if (island > 0) target.lerp(scratch.set(BIOMES.island.ground), smoothstep(0.2, 0.6, island))
+  if (island > 0) target.lerp(GROUND.island, smoothstep(0.2, 0.6, island))
 
   // 3. Roche sur les pentes fortes : c'est ce qui fait lire les falaises.
-  target.lerp(scratch.set(BIOMES.mountain.rock), smoothstep(0.45, 0.95, slope) * 0.85)
+  target.lerp(GROUND.rock, smoothstep(0.45, 0.95, slope) * 0.85)
 
   // 4. Altitude : montagne puis neige.
   target.lerp(
-    scratch.set(BIOMES.mountain.ground),
+    GROUND.mountain,
     smoothstep(shape.mountainLevel - 2.5, shape.mountainLevel + 1.5, height),
   )
   target.lerp(
-    scratch.set(SNOW_COLOR),
+    GROUND.snow,
     smoothstep(shape.snowLevel - 1.5, shape.snowLevel + 1.5, height),
   )
 
   // 5. Plage, puis sable mouillé juste avant la ligne d'eau, puis fond marin.
-  target.lerp(scratch.set(BIOMES.beach.ground), 1 - smoothstep(0.4, 2.4, height))
-  target.lerp(scratch.set(WET_SAND), 1 - smoothstep(-0.1, 0.55, height))
-  target.lerp(scratch.set(BIOMES.shallows.ground), 1 - smoothstep(-0.9, -0.05, height))
+  target.lerp(GROUND.beach, 1 - smoothstep(0.4, 2.4, height))
+  target.lerp(GROUND.wetSand, 1 - smoothstep(-0.1, 0.55, height))
+  target.lerp(GROUND.shallows, 1 - smoothstep(-0.9, -0.05, height))
 }
 
 function useTerrain(shape: WorldShape) {
@@ -93,7 +112,6 @@ function useTerrain(shape: WorldShape) {
     const colors = new Float32Array(position.count * 3)
 
     const color = new Color()
-    const scratch = new Color()
 
     for (let iz = 0; iz < points; iz++) {
       for (let ix = 0; ix < points; ix++) {
@@ -112,7 +130,6 @@ function useTerrain(shape: WorldShape) {
         terrainColor(
           shape,
           color,
-          scratch,
           -shape.half + ix * cell,
           -shape.half + iz * cell,
           height,

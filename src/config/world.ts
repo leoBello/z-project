@@ -88,6 +88,16 @@ export function fbm(x: number, y: number, octaves = 4) {
   return sum / total
 }
 
+/**
+ * Longueur d'un vecteur 2D.
+ *
+ * `Math.sqrt` et non `Math.hypot` : ce dernier se protège des dépassements de
+ * capacité, ce qui n'a aucun objet sur une carte de 200 unités, et le paie
+ * plusieurs fois le prix. Or le relief est évalué des centaines de milliers de
+ * fois au démarrage — c'est du temps d'écran de chargement.
+ */
+const length2 = (x: number, z: number) => Math.sqrt(x * x + z * z)
+
 /** Distance d'un point à un segment, dans le plan XZ. */
 function distanceToSegment(
   px: number,
@@ -101,7 +111,7 @@ function distanceToSegment(
   const abz = bz - az
   const lengthSq = abx * abx + abz * abz
   const t = Math.min(1, Math.max(0, ((px - ax) * abx + (pz - az) * abz) / lengthSq))
-  return Math.hypot(px - (ax + abx * t), pz - (az + abz * t))
+  return length2(px - (ax + abx * t), pz - (az + abz * t))
 }
 
 // --- Géographie -------------------------------------------------------------
@@ -160,7 +170,11 @@ export const SHALLOWS = { ax: 53, az: 53, bx: 66, bz: 66, halfWidth: 9 } as cons
 
 /** Masque d'une île prise isolément : 1 sur son plateau, 0 au large. */
 function maskOf(island: Island, x: number, z: number) {
-  return 1 - smoothstep(island.radius * 0.35, island.radius, Math.hypot(x - island.x, z - island.z))
+  const dx = x - island.x
+  const dz = z - island.z
+  // Hors du rayon le masque vaut exactement 0 : inutile de passer par la racine.
+  if (dx * dx + dz * dz >= island.radius * island.radius) return 0
+  return 1 - smoothstep(island.radius * 0.35, island.radius, length2(dx, dz))
 }
 
 /**
@@ -184,7 +198,7 @@ export function islandMask(x: number, z: number) {
  * courbes trop propres.
  */
 export function sampleHeight(x: number, z: number) {
-  const distance = Math.hypot(x, z)
+  const distance = length2(x, z)
 
   // Dôme continental : +4 au centre, -6 au large. Il croise le niveau de la
   // mer vers r = 79, soit un continent qui occupe l'essentiel de la carte et
@@ -243,13 +257,14 @@ export function sampleHeight(x: number, z: number) {
     // qui n'apportait rien.
     if (landmark.radius <= 0) continue
 
-    const weight =
-      1 -
-      smoothstep(
-        landmark.radius,
-        landmark.radius + landmark.blend,
-        Math.hypot(x - landmark.x, z - landmark.z),
-      )
+    // Au-delà du fondu le poids vaut exactement 0. Le test sur le carré écarte
+    // presque tous les monuments pour presque tous les points de la carte.
+    const dx = x - landmark.x
+    const dz = z - landmark.z
+    const reach = landmark.radius + landmark.blend
+    if (dx * dx + dz * dz >= reach * reach) continue
+
+    const weight = 1 - smoothstep(landmark.radius, reach, length2(dx, dz))
     if (weight > 0) height = lerp(height, landmark.altitude, weight)
   }
 
@@ -339,7 +354,8 @@ export function seededRandom(seed: number) {
 // Exposé en développement pour vérifier depuis la console (ou un test
 // navigateur) que le collider physique correspond bien au relief calculé.
 if (import.meta.env.DEV) {
-  ;(window as unknown as Record<string, unknown>).gameWorld = {
+  // `globalThis` et non `window` : ce module tourne aussi dans le fil de calcul.
+  ;(globalThis as unknown as Record<string, unknown>).gameWorld = {
     WORLD,
     sampleHeight,
     sampleSlope,

@@ -158,10 +158,10 @@
         font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
         /*
           Filet de sécurité : si le JS se charge mais échoue avant de retirer
-          `#boot`, l'écran s'efface seul au bout de 12 s et découvre le contenu
+          `#boot`, l'écran s'efface seul au bout de 30 s et découvre le contenu
           en dessous, plutôt que de piéger le visiteur devant un chargement figé.
         */
-        animation: boot-failsafe 0s linear 12s forwards;
+        animation: boot-failsafe 0s linear 30s forwards;
       }
 
       @keyframes boot-failsafe {
