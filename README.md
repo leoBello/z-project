@@ -286,7 +286,8 @@ Ce qui commande l'attente du visiteur, par ordre de coût mesuré :
    `SceneWarmup` rend ensuite une image à blanc, sans quoi la physique
    rattraperait le temps du premier envoi au GPU, trente pas d'un coup.
 3. **Le téléchargement.** Le WebAssembly de Rapier est sorti de son base64 par
-   `plugins/rapier-wasm.ts` et préchargé. `vercel.json` met `/assets/` en cache
+   `plugins/rapier-wasm.ts` et préchargé. Une coupure réseau est réessayée deux
+   fois (`src/loadWasm.ts`) avant de montrer le texte à la place du jeu. `vercel.json` met `/assets/` en cache
    pour un an : les noms de fichiers portent une empreinte.
 
 ## Assets 3D
