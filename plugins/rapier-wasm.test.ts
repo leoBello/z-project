@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { extractWasm } from './rapier-wasm.ts'
@@ -9,7 +10,8 @@ describe('extraction du WebAssembly de Rapier', () => {
 
     expect(result).not.toBeNull()
     expect(result!.wasm.equals(readFileSync(`${dir}/rapier_wasm3d_bg.wasm`))).toBe(true)
-    expect(result!.code).toContain('({module_or_path:"/x.wasm"})')
+    expect(result!.code).toContain('({module_or_path:loadWasm("/x.wasm")})')
+    expect(result!.code).toMatch(/^import\{loadWasm\}from".+\/src\/loadWasm\.ts";/)
     expect(result!.code).not.toContain('AGFzbQ')
   })
 

@@ -1,4 +1,5 @@
 import { Buffer } from 'node:buffer'
+import { fileURLToPath } from 'node:url'
 import type { Plugin } from 'vite'
 
 /**
@@ -8,12 +9,17 @@ import type { Plugin } from 'vite'
  * code : le navigateur télécharge un tiers d'octets en trop, analyse deux
  * mégaoctets de texte, les décode, puis seulement compile. Ici le binaire
  * devient un fichier à part, préchargé avec la page et compilé pendant qu'il
- * arrive.
+ * arrive. Le téléchargement passe par `src/loadWasm.ts`, qui réessaie en cas de
+ * coupure.
  *
  * Le binaire est extrait du paquet lui-même, il est donc toujours de la même
  * version que le code qui l'appelle. Seulement au build : le serveur de
  * développement garde le paquet tel quel.
  */
+
+const LOADER = JSON.stringify(
+  fileURLToPath(new URL('../src/loadWasm.ts', import.meta.url)).replaceAll('\\', '/'),
+)
 
 const INLINED = /(\w+)\(\w+\.toByteArray\("(AGFzbQ[A-Za-z0-9+/]*={0,2})"\)\.buffer\)/
 
@@ -24,7 +30,9 @@ export function extractWasm(code: string, urlExpression: string) {
   const [whole, init, base64] = match
   return {
     // Fonction et non chaîne : `$` a un sens particulier dans un remplacement.
-    code: code.replace(whole, () => `${init}({module_or_path:${urlExpression}})`),
+    code:
+      `import{loadWasm}from${LOADER};` +
+      code.replace(whole, () => `${init}({module_or_path:loadWasm(${urlExpression})})`),
     wasm: Buffer.from(base64, 'base64'),
   }
 }
